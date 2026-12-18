@@ -225,11 +225,12 @@ summary() {
 
 profile() {
   [ -f "$PROFILE" ] || { echo "No profile yet. Run: learn.sh optin"; exit 1; }
+  grep -q '<!-- groundwork:observed:start -->' "$PROFILE" && grep -q '<!-- groundwork:observed:end -->' "$PROFILE" \
+    || { echo "profile.md is missing its groundwork:observed markers; left alone."; exit 1; }
   local body; body="$(summary "${1:-$PWD}")"
-  awk -v body="$body" '
-    /<!-- groundwork:observed:start -->/ { print; print body; skip=1; next }
-    /<!-- groundwork:observed:end -->/ { skip=0 }
-    !skip { print }' "$PROFILE" > "$PROFILE.tmp" && mv "$PROFILE.tmp" "$PROFILE"
+  { sed -n '1,/<!-- groundwork:observed:start -->/p' "$PROFILE"
+    printf '%s\n' "$body"
+    sed -n '/<!-- groundwork:observed:end -->/,$p' "$PROFILE"; } > "$PROFILE.tmp" && mv "$PROFILE.tmp" "$PROFILE"
   echo "Updated $PROFILE"
 }
 
