@@ -10,6 +10,7 @@ All notable changes. Versions follow [semver](https://semver.org): a new major v
 ### Added
 - Pointers to Claude Code's own checks, suggested and never started by GroundWork: `/doctor prompt-audit` for stale or contradictory instructions (retrofit, `/launch`, the context layer), and `/skill-doctor` for exact per-skill context costs (tuneup).
 - `docs/testing.md`: the test protocol, every live run including failures, and what testing changed. README section "How we know it works".
+- README: what the workflow learner does for you, with example suggestions.
 - Offline checks: no skill may reuse a Claude Code built-in command name; the reminder names `/tuneup` for bootstrap installs; upgrades move old learner hooks; Claude Code's checks are pointed to, not run.
 
 ## [0.7.1] - 2026-12-18

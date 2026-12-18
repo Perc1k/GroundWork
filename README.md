@@ -30,6 +30,7 @@ Then open an empty folder and type `/groundwork:kickoff`. For an existing projec
 - **Skills you can trust.** Six research passes held every candidate to one written bar, and most failed. What's left is pinned to the exact commit that was read, with risks flagged in plain words.
 - **Proof, not promises.** Verification depth follows your quality bar: a smoke test for a prototype, up to load tests and staged rollouts for production. Nothing is "done" until the checks run.
 - **A second pair of eyes that can't be talked out of it.** Before a change is called done, a separate reviewer checks it against what you asked for. It never sees the builder's explanation, re-runs the checks itself, and looks for weakened tests. Its findings go to you word for word.
+- **A setup that fits you better the longer you use it.** Most setups are fixed on day one and slowly go stale. If you opt in, GroundWork learns how you actually work (which skills you use, where tests keep failing, when you end up correcting Claude) and, about once a week, suggests up to three changes to your stack. Each comes with the numbers behind it, and you decide. Nothing you type is stored.
 
 ## How it works
 
@@ -198,7 +199,15 @@ Maintainers bump pinned skills only after reading upstream changes (`./bootstrap
 
 ## Workflow learning
 
-Opt-in, off by default, and asked once at the end of kickoff or retrofit (or run `/tuneup`). When on, a background hook writes metadata to `~/.claude/groundwork/events/`: which skills ran and who started them, whether commands passed (as a category like "test" or "build"), file types edited, and whether a message *looked like* a correction. It never stores your messages, code, file paths, commands or project names, never reads your session transcripts, and deletes everything after 30 days. Your profile, `~/.claude/groundwork/profile.md`, is yours to read and edit; it is never loaded into sessions. At most once a week, after two weeks of data, you'll see one line suggesting `/tuneup`; ignore it twice and it stops. Turn it off with `learn.sh optout`, which deletes the recorded events. Design: [`docs/design/workflow-learner.md`](docs/design/workflow-learner.md).
+Your first setup is a best guess. Your habits are better evidence: what you reach for, what you never touch, where work keeps going wrong. With learning on, GroundWork watches the shape of your sessions and turns it into a few concrete suggestions, such as:
+
+- **Cut what you don't use.** "You haven't used this design skill in 30 days, and it's in context on every message. Turn it off?"
+- **Fill a real gap.** "9 of your last 14 test runs failed and no debugging skill is installed. Systematic debugging fits that pattern."
+- **Change a habit.** "You undo a lot of changes on big tasks. Try `/kickoff feature` to plan them first."
+
+Every suggestion says how strong its evidence is and how many sessions it rests on, comes only from the vetted catalog, and respects the stack you've chosen and anything you've told it never to suggest. You pick Try, Not now or Never, and it remembers. Fewer, better skills is the goal, so it leans toward removing things. Coming next: weekly discovery of new skills worth vetting, and head-to-head tests on your own tasks.
+
+How it works: opt-in, off by default, and asked once at the end of kickoff or retrofit (or run `/tuneup`). When on, a background hook writes metadata to `~/.claude/groundwork/events/`: which skills ran and who started them, whether commands passed (as a category like "test" or "build"), file types edited, and whether a message *looked like* a correction. It never stores your messages, code, file paths, commands or project names, never reads your session transcripts, and deletes everything after 30 days. Your profile, `~/.claude/groundwork/profile.md`, is yours to read and edit; it is never loaded into sessions. At most once a week, after two weeks of data, you'll see one line suggesting `/tuneup`; ignore it twice and it stops. Turn it off with `learn.sh optout`, which deletes the recorded events. Design: [`docs/design/workflow-learner.md`](docs/design/workflow-learner.md).
 
 ## Saving tokens
 
