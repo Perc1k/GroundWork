@@ -13,7 +13,8 @@
 ## Context and cost
 - Gather independent facts in one pass. Search or outline before reading, and open only the lines you need. Read whole files only to edit them.
 - Keep project `CLAUDE.md` files short. Procedures belong in skills; `CLAUDE.md` holds pointers and commands.
-- Send noisy work (long test runs, logs, broad searches) to subagents and bring back short summaries.
+- Send noisy work (long test runs, logs, broad searches) to subagents and ask for short summaries back. Simple searches and lookups don't need the strongest model.
+- When the user switches to an unrelated task, suggest `/clear` once: the whole conversation is re-read on every turn.
 - For framework and library APIs, check the installed version (lockfile) and its current official docs before writing from memory. Use Context7 if it's set up.
 
 ## Vocabulary

@@ -111,6 +111,10 @@ Most token-saving tools didn't save money in paired tests. Cost is mostly the co
 | ast-grep | ast-grep/agent-skill | Large codebases, codemods, "find every X without Y" | Needs the `ast-grep` CLI. Tests each rule before running it. |
 | session-report | anthropics/claude-plugins-official | A project's bill feels high after a few weeks | Reads `~/.claude/projects` (read-only). Try the built-in `/usage` first. |
 
+**Built into GroundWork, not installed per project:**
+- **Explore on Haiku** (`bootstrap.sh --fast-explore`): Claude Code's codebase searches go to its Explore subagent, which runs on the session's strong model by default. A user-level `Explore` agent overrides it; Anthropic suggests `model: haiku` for simple subagent work.
+- **Speed setup** (`speed-setup.md`, offered by kickoff and retrofit): pre-approved safe commands, a format-after-edit hook, and path-scoped rules for big repos.
+
 Rejected after measurement: caveman, rtk, context-mode, claude-mem (`research/4-token-efficiency.md`).
 
 ---

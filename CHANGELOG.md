@@ -2,6 +2,14 @@
 
 All notable changes. Versions follow [semver](https://semver.org): a new major version means setup changes in a way you have to act on.
 
+## [0.2.0] - 2026-12-18
+
+### Added
+- `--fast-explore`: an `Explore` subagent on Haiku that replaces Claude Code's built-in one, so codebase searches cost less and run faster. Included in `--all`; removed by `--uninstall`.
+- Speed setup (`skills/kickoff/speed-setup.md`), offered by kickoff and retrofit as files you approve: pre-approved safe commands, a format-after-edit hook (tested: formats only the edited file, never blocks), and path-scoped rules or folder `CLAUDE.md` files for big repos.
+- Global rules: ask subagents for short summaries, and suggest `/clear` when switching to an unrelated task.
+- README "Saving tokens" section.
+
 ## [0.1.0] - 2026-12-18
 
 First release for sharing, after an independent review by six reviewers (`research/reviews/`).

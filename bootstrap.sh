@@ -5,7 +5,8 @@
 #   ./bootstrap.sh --core        also install the pinned third-party core skills (skills.lock)
 #   ./bootstrap.sh --impeccable  with --core: Impeccable instead of frontend-design
 #   ./bootstrap.sh --hook        also add the session-start hook to ~/.claude/settings.json
-#   ./bootstrap.sh --all         --core and --hook
+#   ./bootstrap.sh --fast-explore  run Claude Code's codebase searches (the Explore subagent) on Haiku
+#   ./bootstrap.sh --all         --core, --hook and --fast-explore
 #   ./bootstrap.sh --diff-lock   show what changed upstream since each pinned skill (changes nothing)
 #   ./bootstrap.sh --uninstall   remove everything GroundWork added
 
@@ -15,21 +16,23 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_DIR="$HOME/.claude"
 SKILLS_DIR="$CLAUDE_DIR/skills"
 HOOK_LINK="$CLAUDE_DIR/hooks/groundwork-session-start.sh"
+AGENTS_DIR="$CLAUDE_DIR/agents"
 BIN_DIR="$HOME/.local/bin"
 SKILLS_CLI="skills@1.11.0"
 START="<!-- groundwork:start -->"
 END="<!-- groundwork:end -->"
 
-want_core=false want_hook=false want_impeccable=false mode=install
+want_core=false want_hook=false want_impeccable=false want_agents=false mode=install
 for arg in "$@"; do
   case "$arg" in
     --core) want_core=true ;;
     --hook) want_hook=true ;;
     --impeccable) want_impeccable=true ;;
-    --all) want_core=true; want_hook=true ;;
+    --fast-explore) want_agents=true ;;
+    --all) want_core=true; want_hook=true; want_agents=true ;;
     --diff-lock) mode='diff' ;;
     --uninstall) mode=uninstall ;;
-    -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg (see ./bootstrap.sh --help)" >&2; exit 1 ;;
   esac
 done
@@ -134,6 +137,18 @@ link_skills() {
   done
 }
 
+link_agents() {
+  mkdir -p "$AGENTS_DIR"
+  local agent dest
+  for agent in "$REPO"/agents/*.md; do
+    dest="$AGENTS_DIR/$(basename "$agent")"
+    if [ -e "$dest" ] && ! links_into_repo "$dest"; then
+      skip "$(basename "$agent" .md): you already have your own, left alone"; continue
+    fi
+    ln -sfn "$agent" "$dest"; ok "$(basename "$agent" .md) subagent (model: haiku)"
+  done
+}
+
 install_core() {
   command -v npx >/dev/null || { warn "npx not found. Install Node.js first."; return 1; }
   local log failed=0 kind repo skill sha
@@ -197,6 +212,9 @@ uninstall() {
   done
   links_into_repo "$BIN_DIR/newproject" && rm -f "$BIN_DIR/newproject" && ok "newproject"
   [ -L "$HOOK_LINK" ] && rm -f "$HOOK_LINK" && ok "hook link"
+  for dest in "$AGENTS_DIR"/*.md; do
+    if links_into_repo "$dest"; then rm -f "$dest"; ok "subagent $(basename "$dest" .md)"; fi
+  done
   update_claude_md remove || true
   [ -f "$CLAUDE_DIR/settings.json" ] && update_settings remove && ok "session-start hook entry"
   names="$(grep -vE '^\s*(#|$)' "$REPO/skills.lock" | awk '{ print ($1 == "design" || $1 == "needs-ast-grep") ? $3 : $2 }' | tr '\n' ' ')"
@@ -242,6 +260,11 @@ if $want_hook; then
   mkdir -p "$(dirname "$HOOK_LINK")"
   ln -sfn "$REPO/hooks/session-start.sh" "$HOOK_LINK"
   if update_settings add; then ok "hook entry (runs $HOOK_LINK)"; else status=1; fi
+fi
+
+if $want_agents; then
+  say "6. Faster, cheaper codebase search → $AGENTS_DIR"
+  link_agents
 fi
 
 echo

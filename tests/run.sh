@@ -25,6 +25,23 @@ for link in "$REPO"/skills/*/*; do
   [ -L "$link" ] && check "link $(basename "$(dirname "$link")")/$(basename "$link") resolves" test -e "$link"
 done
 
+echo "Subagents"
+for f in "$REPO"/agents/*.md; do
+  check "$(basename "$f") has name, description and model" bash -c "grep -q '^name: ' '$f' && grep -q '^description: ' '$f' && grep -q '^model: ' '$f'"
+done
+
+echo "Speed-setup templates"
+T="$(mktemp -d)"
+awk '/^```bash$/{f=1;next} /^```$/{if(f){exit}} f' "$REPO/skills/kickoff/speed-setup.md" > "$T/format.sh"; chmod +x "$T/format.sh"
+check "format hook template passes shellcheck (if installed)" bash -c "! command -v shellcheck || shellcheck -S warning '$T/format.sh'"
+P="$T/My App"; mkdir -p "$P/node_modules/.bin" "$P/src"
+printf '#!/bin/sh\necho formatted >> "$4"\n' > "$P/node_modules/.bin/prettier"; chmod +x "$P/node_modules/.bin/prettier"; echo 'x' > "$P/src/a b.ts"
+check "format hook formats the edited file (path with spaces)" bash -c "echo '{\"tool_input\":{\"file_path\":\"$P/src/a b.ts\"}}' | CLAUDE_PROJECT_DIR='$P' '$T/format.sh' && grep -q formatted '$P/src/a b.ts'"
+check "format hook exits 0 on junk input" bash -c "echo junk | CLAUDE_PROJECT_DIR='$P' '$T/format.sh'"
+for n in 1 2; do
+  check "speed-setup JSON block $n is valid" bash -c "awk '/^\\\`\\\`\\\`json\$/{c++} c==$n&&/^\\\`\\\`\\\`json\$/{f=1;next} f&&/^\\\`\\\`\\\`\$/{exit} f' '$REPO/skills/kickoff/speed-setup.md' | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>JSON.parse(s))'"
+done
+
 echo "Lockfile"
 check "skills.lock entries all have 40-char commit SHAs" bash -c "grep -vE '^\s*(#|$)' '$REPO/skills.lock' | awk '{print \$NF}' | grep -vqE '^[0-9a-f]{40}$' && exit 1 || exit 0"
 
@@ -32,7 +49,8 @@ echo "Install"
 H="$(fresh_home)"
 printf '# My notes\nnever push to main\n' > "$H/.claude/CLAUDE.md"
 echo '{"model":"opus","hooks":{"PreToolUse":[]}}' > "$H/.claude/settings.json"
-check "bootstrap --hook succeeds" bootstrap "$H" --hook
+check "bootstrap --hook --fast-explore succeeds" bootstrap "$H" --hook --fast-explore
+check "Explore subagent linked" test -L "$H/.claude/agents/Explore.md"
 check "skills linked" test -L "$H/.claude/skills/kickoff"
 check "user notes kept" grep -q 'never push to main' "$H/.claude/CLAUDE.md"
 check "exactly one block" test "$(count '<!-- groundwork:start -->' "$H/.claude/CLAUDE.md")" = 1
@@ -81,6 +99,9 @@ check "skill links removed" test ! -e "$H/.claude/skills/kickoff"
 check "block removed, notes kept" bash -c "! grep -q groundwork:start '$H/.claude/CLAUDE.md' && grep -q 'never push to main' '$H/.claude/CLAUDE.md'"
 check "hook entry removed, other settings kept" bash -c "! grep -q groundwork '$H/.claude/settings.json' && grep -q opus '$H/.claude/settings.json'"
 check "newproject removed" test ! -e "$H/.local/bin/newproject"
+check "Explore subagent removed" test ! -e "$H/.claude/agents/Explore.md"
+H5="$(fresh_home)"; mkdir -p "$H5/.claude/agents"; echo "mine" > "$H5/.claude/agents/Explore.md"
+check "existing Explore agent left alone" bash -c "HOME='$H5' '$REPO/bootstrap.sh' --fast-explore >/dev/null; grep -q mine '$H5/.claude/agents/Explore.md'"
 
 echo
 echo "$pass passed, $fail failed"

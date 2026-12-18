@@ -19,7 +19,7 @@ newproject my-idea      # or open an empty folder in Claude and type /kickoff
 **Who it's for:** anyone using Claude Code (terminal or VS Code) who wants projects to start well and stay well-built, without hunting for skills. Works on macOS and Linux.
 
 ## Contents
-[Quick start](#quick-start) · [What setup changes](#what-setup-changes) · [Using it](#using-it) · [The catalog](#the-catalog) · [Personalize](#personalize) · [Work laptops](#work-laptops) · [Updating](#updating) · [Lean mode](#lean-mode) · [Credits](#credits)
+[Quick start](#quick-start) · [What setup changes](#what-setup-changes) · [Using it](#using-it) · [The catalog](#the-catalog) · [Personalize](#personalize) · [Work laptops](#work-laptops) · [Updating](#updating) · [Saving tokens](#saving-tokens) · [Credits](#credits)
 
 ## Quick start
 
@@ -31,6 +31,7 @@ cd ~/Developer/GroundWork
 ./bootstrap.sh                 # GroundWork's own skills, rules and newproject. No network.
 ./bootstrap.sh --core          # optional: up to 15 vetted third-party skills, pinned to reviewed commits
 ./bootstrap.sh --hook          # optional: offer /kickoff automatically in new folders
+./bootstrap.sh --fast-explore  # optional: run Claude Code's codebase searches on Haiku (cheaper, faster)
 ```
 
 Keep the cloned folder where it is: your skills and the hook run from it. Run `./tests/run.sh` any time to check your setup logic (offline, uses throwaway folders).
@@ -43,6 +44,8 @@ Keep the cloned folder where it is: your skills and the hook run from it. Run `.
 | `--core` | Installs the skills in `skills.lock` into `~/.claude/skills/`, each at its pinned commit. Shows the installer's warnings. | `--uninstall` prints the removal command |
 | `--impeccable` | With `--core`: Impeccable instead of frontend-design (read its flags in the catalog first) | as above |
 | `--hook` | Adds one `SessionStart` entry to `~/.claude/settings.json` and a link in `~/.claude/hooks/` | `--uninstall` |
+| `--fast-explore` | Links an `Explore` subagent into `~/.claude/agents/` that replaces Claude Code's built-in one and runs on Haiku. Leaves any Explore agent you already have alone. | `--uninstall` |
+| `--all` | `--core`, `--hook` and `--fast-explore` | `--uninstall` |
 
 Before the first change to any file, the original is saved as `*.pre-groundwork`. Re-running is safe. `SECURITY.md` lists every network call.
 
@@ -58,6 +61,8 @@ Everything below works in the terminal and in the VS Code Claude panel. Both rea
 | *(automatic)* | `craft`, the quality bar: match existing patterns, deep modules, honest names, a slop list, and a polish pass that runs the tests before "done". |
 
 `newproject <name>` creates `~/Developer/<name>`, runs `git init`, and opens Claude in `/kickoff`. Add `--code` to open VS Code instead, or `--github` to also create a private repo (needs `GITHUB_USER` in `config.local.sh`; it never pushes).
+
+**Speed setup.** `/kickoff` and `/retrofit` also offer, as exact files you approve: pre-approved safe commands (tests, lint, typecheck) so Claude stops waiting on permission prompts, a format-after-edit hook so it never spends turns on formatting, and, for big repos, path-scoped rules and folder `CLAUDE.md` files that load only where they're needed.
 
 With `--core`, you also get slash commands from Lauren Tan's pstack: `/reframe` (learn the expert vocabulary for what you're describing), `/sharpen` (make a request deeper), `/unslop` (remove machine-sounding prose) and `/create-verification-skill` (build a reusable verification harness for this project).
 
@@ -103,7 +108,16 @@ git pull && ./bootstrap.sh --core     # re-applies the block and any re-pinned s
 
 Maintainers bump pinned skills only after reading upstream changes (`./bootstrap.sh --diff-lock`). Releases are tagged; see [`CHANGELOG.md`](CHANGELOG.md).
 
-## Lean mode
+## Saving tokens
+
+Most of an agent's cost is the conversation being re-read every turn, so the savings come from fewer turns, less always-loaded context, and less reading (`research/4-token-efficiency.md`). GroundWork's levers, roughly by impact:
+
+- **Fewer turns:** a clear brief with "done when" checks, pre-approved safe commands, format-on-edit, and a saved verification harness instead of re-deriving checks.
+- **Smaller context:** short `CLAUDE.md` files, path-scoped rules, at most 8 project skills, and `/clear` between unrelated tasks.
+- **Cheaper search:** `--fast-explore` runs codebase searches on Haiku (Anthropic's own suggestion for simple subagent work). LSP plugins and `ast-grep-outline` let Claude jump to code instead of reading whole files.
+- **Lean mode** (below).
+
+### Lean mode
 
 Off by default. Set `LEAN_MODE="on"` in `config.local.sh` (needs `--hook`) to add JetBrains' token-saving rules to every session: one-pass recon, narrow reads, stop when the check passes. Their paired tests on Sonnet at low effort measured −17.9% median cost in one run and −10% (not significant) in another; expect less on stronger models. The hook adds a precedence line so it never overrides tests or the ask-before-installing rule.
 
