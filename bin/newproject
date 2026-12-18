@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# newproject <name> [--github]
+#
+# Creates a project folder, initializes git, and opens Claude Code straight into /kickoff.
+# --github also creates a private repo on your personal account (never pushes).
+
+set -euo pipefail
+
+SELF="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || python3 -c 'import os,sys;print(os.path.realpath(sys.argv[1]))' "${BASH_SOURCE[0]}")"
+REPO="$(cd "$(dirname "$SELF")/.." && pwd)"
+# shellcheck source=../config.sh
+source "$REPO/config.sh"
+
+name="${1:-}"
+github=false
+[ "${2:-}" = "--github" ] && github=true
+
+if [ -z "$name" ] || [[ "$name" == -* ]]; then
+  echo "Usage: newproject <name> [--github]" >&2
+  exit 1
+fi
+if [[ ! "$name" =~ ^[A-Za-z0-9._-]+$ ]]; then
+  echo "Use letters, numbers, dots, dashes or underscores in the name." >&2
+  exit 1
+fi
+
+dir="$PROJECTS_DIR/$name"
+if [ -e "$dir" ]; then
+  echo "$dir already exists. Open it with: cd \"$dir\" && claude \"/kickoff\"" >&2
+  exit 1
+fi
+
+if $github; then
+  command -v gh >/dev/null || { echo "GitHub CLI not found. Install with: brew install gh" >&2; exit 1; }
+  login="$(gh api user -q .login 2>/dev/null || true)"
+  if [ "$login" != "$GITHUB_USER" ]; then
+    echo "gh is signed in as '${login:-nobody}', not $GITHUB_USER. Run: gh auth switch  (or gh auth login)" >&2
+    exit 1
+  fi
+fi
+
+mkdir -p "$dir"
+cd "$dir"
+git init -q -b main
+echo "Created $dir"
+
+if $github; then
+  gh repo create "$GITHUB_USER/$name" --private --source=. --remote=origin >/dev/null
+  echo "Created private repo github.com/$GITHUB_USER/$name (nothing pushed yet)"
+fi
+
+command -v claude >/dev/null || { echo "Claude Code not found. Then run: cd \"$dir\" && claude \"/kickoff\""; exit 0; }
+exec claude "/kickoff"
