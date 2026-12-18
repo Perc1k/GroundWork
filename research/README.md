@@ -29,4 +29,8 @@ If you find a claim that's wrong or out of date, please open an issue or a pull 
 | `7-gstack.md` | Garry Tan's gstack |
 | `8-verification-stages.md` | Verification by stage, after Cindy Sridharan's taxonomy |
 | `9-final-sweep.md` | Last pass over forums, lists and registries |
+| `10-security-audit.md` | Security audit of every pinned skill and the installer |
+| `11-context-native.md` | Claude Code's own context and memory features, checked against current docs |
+| `12-context-external.md` | Docs indexes, code maps, drift and context-rot evidence |
+| `13-workflow-learning.md` | Learning a user's workflow: signals, evaluation, discovery, privacy |
 | `reviews/` | Independent review of GroundWork itself |
