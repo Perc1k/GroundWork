@@ -5,7 +5,7 @@ All notable changes. Versions follow [semver](https://semver.org): a new major v
 ## [0.7.1] - 2026-12-18
 
 ### Added
-- `scripts/live-test.sh`: runs GroundWork through real, signed-in Claude Code sessions in throwaway projects and prints a pass/fail report. Checks the reviewer catches a planted bug, a skipped test and an edited expectation without editing anything; that `craft` runs the review before "done"; that kickoff writes no code before approval; and that the learner records skill runs without storing message text. Allowed tools are listed explicitly (anything else is refused without asking), spending is capped per scenario, and your projects, settings and session history are untouched.
+- `scripts/live-test.sh`: runs GroundWork through real, signed-in Claude Code sessions in throwaway projects and prints a pass/fail report. Checks the reviewer catches a planted bug, a skipped test and an edited expectation without editing anything; that `craft` runs the review before "done"; that kickoff writes no code before approval; and that the learner records skill runs without storing message text. Allowed tools are listed explicitly (anything else is refused without asking), connectors are off, spending is capped (at most $10), and your projects, settings and session history are untouched.
 
 ## [0.7.0] - 2026-12-18
 

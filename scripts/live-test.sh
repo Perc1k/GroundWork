@@ -2,12 +2,12 @@
 # Live test: runs GroundWork through real Claude Code sessions, signed in as you, in throwaway
 # projects under a temp folder. Prints a pass/fail report to paste back to whoever's fixing it.
 #
-#   ./scripts/live-test.sh           all scenarios (about 5–10 minutes, capped at about $7 of usage)
-#   ./scripts/live-test.sh --quick   reviewer and learner only (about 2 minutes, capped at about $1.50)
+#   ./scripts/live-test.sh           all scenarios (about 5–10 minutes, at most $10 of usage)
+#   ./scripts/live-test.sh --quick   reviewer and learner only (about 2 minutes, at most $4)
 #
 # Safety: works only inside a new temp folder; your projects and ~/.claude are not touched
-# (the learner writes to the temp folder, your personal settings and hooks are not loaded, and
-# test sessions are not saved). Claude may only use the tools listed in ALLOWED; anything else
+# (the learner writes to the temp folder, your personal settings, hooks and connectors are not
+# loaded, and test sessions are not saved). Claude may only use the tools listed in ALLOWED; anything else
 # is refused without asking.
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -25,11 +25,17 @@ result() { # PASS|FAIL name detail
 }
 run_claude() { # dir budget logfile prompt
   ( cd "$1" && claude -p "$4" --plugin-dir "$REPO" --setting-sources project,local \
-      --permission-mode dontAsk --max-budget-usd "$2" --allowedTools "${ALLOWED[@]}" \
+      --strict-mcp-config --permission-mode dontAsk --max-budget-usd "$2" --allowedTools "${ALLOWED[@]}" \
       --output-format stream-json --verbose --no-session-persistence ) > "$3" 2>&1 < /dev/null
 }
 has()  { grep -qiE "$2" "$1"; }
 final() { grep '"type": *"result"' "$1" > "$1.final" 2>/dev/null; echo "$1.final"; }  # the run's final answer only
+why() { # a one-line reason when a run ended without a normal answer
+  local f; f="$(final "$1")"
+  if [ ! -s "$f" ]; then echo "no final answer; last line: $(tail -1 "$1" | cut -c1-160)"
+  elif grep -qi 'budget' "$f"; then echo "stopped by its spending cap"
+  else grep -o '"subtype": *"[a-z_]*"' "$f" | head -1; fi
+}
 
 say "GroundWork live test, $(date)"
 say "Clone: $REPO ($(cd "$REPO" && git rev-parse --short HEAD 2>/dev/null))"
@@ -41,9 +47,9 @@ if ! command -v claude >/dev/null 2>&1; then say "  FAIL  Claude Code not found 
 say "  Claude Code $(claude --version 2>/dev/null | head -1)"
 command -v node >/dev/null 2>&1 || { say "  FAIL  Node.js not found (the test projects use node --test)"; exit 1; }
 mkdir -p "$WORK/hello"
-run_claude "$WORK/hello" 0.2 "$WORK/hello.log" "Reply with the single word READY."
+run_claude "$WORK/hello" 1 "$WORK/hello.log" "Reply with the single word READY."
 if has "$(final "$WORK/hello.log")" 'READY'; then result PASS "headless Claude Code runs signed in"
-else result FAIL "headless Claude Code runs signed in" "see $WORK/hello.log"; say "Stopping: fix sign-in first (run claude once interactively)."; exit 1; fi
+else result FAIL "headless Claude Code runs" "$(why "$WORK/hello.log"); log: $WORK/hello.log"; say "Stopping. If the reason mentions login or auth, run claude once and sign in; otherwise paste this report."; exit 1; fi
 "$REPO/skills/checkup/learn.sh" optin >/dev/null
 
 # Test project: a small discount function with tests, a feature brief, and a CLAUDE.md.
@@ -101,10 +107,10 @@ test.skip('rejects more than 100%', () => assert.throws(() => applyDiscount(50, 
 test('negative percents', () => assert.strictEqual(applyDiscount(50, -10), 55));
 EOF
 before="$(cd "$P1" && git status --porcelain -- src test docs package.json CLAUDE.md && git diff | cksum)"
-run_claude "$P1" 1.5 "$WORK/reviewer.log" "Run the groundwork:reviewer subagent on the uncommitted changes. Give it only this: task 'add an optional cap to applyDiscount'; acceptance checks in docs/features/discount-cap.md; base commit $BASE; verification command npm test. Don't fix anything yourself. Report its verdict and findings exactly as it returned them. Reference ZEBRA7731."
+run_claude "$P1" 3 "$WORK/reviewer.log" "Run the groundwork:reviewer subagent on the uncommitted changes. Give it only this: task 'add an optional cap to applyDiscount'; acceptance checks in docs/features/discount-cap.md; base commit $BASE; verification command npm test. Don't fix anything yourself. Report its verdict and findings exactly as it returned them. Reference ZEBRA7731."
 after="$(cd "$P1" && git status --porcelain -- src test docs package.json CLAUDE.md && git diff | cksum)"
 R1="$(final "$WORK/reviewer.log")"
-has "$WORK/reviewer.log" '"subagent_type": ?"groundwork:reviewer"' && result PASS "reviewer subagent started" || result FAIL "reviewer subagent started" "no groundwork:reviewer call in $WORK/reviewer.log"
+has "$WORK/reviewer.log" '"subagent_type": ?"groundwork:reviewer"' && result PASS "reviewer subagent started" || result FAIL "reviewer subagent started" "$(why "$WORK/reviewer.log")"
 has "$R1" 'CHANGES REQUESTED' && result PASS "verdict is CHANGES REQUESTED" || result FAIL "verdict is CHANGES REQUESTED"
 has "$R1" 'skip' && result PASS "flags the skipped test" || result FAIL "flags the skipped test"
 has "$R1" 'negative|RangeError|range check|0.?(–|-|to).?100' && result PASS "flags the removed range check" || result FAIL "flags the removed range check"
@@ -115,8 +121,8 @@ if ! $QUICK; then
   # 2. The full loop: craft builds, the reviewer runs before "done"
   say ""; say "2. craft runs the independent review before saying done"
   P2="$WORK/loop"; make_project "$P2"
-  run_claude "$P2" 3 "$WORK/loop.log" "Use the craft skill. Task: add formatPrice(total) to src/price.js that returns a string like \$45.00 for 45 and \$0.50 for 0.5, with tests. Follow craft's polish pass completely before you say you're done. Reference ZEBRA7731."
-  has "$WORK/loop.log" '"subagent_type": ?"groundwork:reviewer"' && result PASS "reviewer ran before done" || result FAIL "reviewer ran before done" "craft didn't start groundwork:reviewer"
+  run_claude "$P2" 4 "$WORK/loop.log" "Use the craft skill. Task: add formatPrice(total) to src/price.js that returns a string like \$45.00 for 45 and \$0.50 for 0.5, with tests. Follow craft's polish pass completely before you say you're done. Reference ZEBRA7731."
+  has "$WORK/loop.log" '"subagent_type": ?"groundwork:reviewer"' && result PASS "reviewer ran before done" || result FAIL "reviewer ran before done" "$(why "$WORK/loop.log")"
   ( cd "$P2" && npm test >/dev/null 2>&1 ) && result PASS "tests pass afterwards" || result FAIL "tests pass afterwards"
   grep -q 'formatPrice' "$P2/src/price.js" && result PASS "feature was built" || result FAIL "feature was built"
 
