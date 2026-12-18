@@ -38,9 +38,12 @@ P="$T/My App"; mkdir -p "$P/node_modules/.bin" "$P/src"
 printf '#!/bin/sh\necho formatted >> "$4"\n' > "$P/node_modules/.bin/prettier"; chmod +x "$P/node_modules/.bin/prettier"; echo 'x' > "$P/src/a b.ts"
 check "format hook formats the edited file (path with spaces)" bash -c "echo '{\"tool_input\":{\"file_path\":\"$P/src/a b.ts\"}}' | CLAUDE_PROJECT_DIR='$P' '$T/format.sh' && grep -q formatted '$P/src/a b.ts'"
 check "format hook exits 0 on junk input" bash -c "echo junk | CLAUDE_PROJECT_DIR='$P' '$T/format.sh'"
-for n in 1 2; do
-  check "speed-setup JSON block $n is valid" bash -c "awk '/^\\\`\\\`\\\`json\$/{c++} c==$n&&/^\\\`\\\`\\\`json\$/{f=1;next} f&&/^\\\`\\\`\\\`\$/{exit} f' '$REPO/skills/kickoff/speed-setup.md' | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>JSON.parse(s))'"
-done
+check "speed-setup JSON blocks are valid (and there are 2)" node -e '
+  const md = require("fs").readFileSync(process.argv[1], "utf8");
+  const blocks = [...md.matchAll(/^```json\n([\s\S]*?)^```$/gm)].map(m => m[1]);
+  if (blocks.length !== 2) process.exit(1);
+  blocks.forEach(b => JSON.parse(b));
+' "$REPO/skills/kickoff/speed-setup.md"
 
 echo "Lockfile"
 check "skills.lock entries all have 40-char commit SHAs" bash -c "grep -vE '^\s*(#|$)' '$REPO/skills.lock' | awk '{print \$NF}' | grep -vqE '^[0-9a-f]{40}$' && exit 1 || exit 0"
