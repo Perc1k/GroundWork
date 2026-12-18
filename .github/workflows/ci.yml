@@ -27,7 +27,7 @@ jobs:
       - name: Validate plugin and marketplace
         run: claude plugin validate . | tee /dev/stderr | grep -q 'Validation passed'
       - name: Lint scripts
-        run: shellcheck -x -S warning bootstrap.sh scripts/newproject hooks/session-start.sh tests/run.sh config.sh config.local.example.sh skills/checkup/learn.sh skills/kickoff/context-check.sh
+        run: shellcheck -x -S warning bootstrap.sh scripts/newproject hooks/session-start.sh tests/run.sh config.sh config.local.example.sh skills/checkup/learn.sh skills/kickoff/context-check.sh scripts/live-test.sh
       - name: Tests (macOS runs them under the stock /bin/bash 3.2)
         run: |
           if [ "$RUNNER_OS" = "macOS" ]; then /bin/bash --version | head -1; /bin/bash tests/run.sh; else ./tests/run.sh; fi
