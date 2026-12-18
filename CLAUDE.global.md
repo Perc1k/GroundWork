@@ -14,6 +14,7 @@
 - Gather independent facts in one pass. Search or outline before reading, and open only the lines you need. Read whole files only to edit them.
 - Keep project `CLAUDE.md` files short. Procedures belong in skills; `CLAUDE.md` holds pointers and commands.
 - Send noisy work (long test runs, logs, broad searches) to subagents and bring back short summaries.
+- For framework and library APIs, check the installed version (lockfile) and its current official docs before writing from memory. Use Context7 if it's set up.
 
 ## Vocabulary
 - When the user describes something in everyday words, name the proper technical term once, then use it.

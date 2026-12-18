@@ -9,7 +9,9 @@ Write code a senior engineer would be glad to inherit: small, obvious, verified.
 
 ## Before writing
 
+- **Say your assumptions.** If the request could mean two things, name both and ask, or state which one you're building and why. Don't pick silently. For trivial tasks, use judgment.
 - **Read first.** Find how this codebase already does the thing: naming, layout, error handling, state, styling. Match it. Consistency beats preference.
+- **Check current docs, not memory,** for framework and library APIs: read versions from the lockfile and the official docs for that version (Context7 if it's set up).
 - **Know the proof.** Decide how you'll show it works (a test, a typecheck, a command, a screenshot) before writing the code.
 - **Smallest real change.** Solve the problem in front of you, not requirements nobody stated.
 
@@ -25,12 +27,14 @@ Write code a senior engineer would be glad to inherit: small, obvious, verified.
 ## Slop to avoid
 
 - Comments that restate the code, narrate the change ("// updated to use X"), or apologize. Comments explain *why*, only when it isn't obvious.
-- Dead code, commented-out code, unused imports, leftover logging and debug flags.
+- Dead code, commented-out code, unused imports, leftover logging and debug flags *that your change created*. Pre-existing dead code you notice: mention it, don't delete it unasked.
+- Drive-by edits: refactoring or "improving" code next to the change. Touch only what the task needs.
 - Checks for cases that can't happen, try/catch that only re-throws, fallbacks that hide bugs.
 - Wrappers that only rename another function.
 - New dependencies for what the platform or existing dependencies already do.
 - Placeholder content ("TODO: implement", lorem ipsum, fake data presented as real).
 - Formatting or renaming churn unrelated to the task.
+- Code far longer than the problem needs. If it could be half the length, rewrite it.
 - For UI: templated AI aesthetics (identical cards, default gradients, everything centered). Use `impeccable` or `frontend-design`, whichever is installed, and the project's `DESIGN.md`.
 
 ## While building

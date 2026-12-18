@@ -4,7 +4,7 @@ Contents: [How to read this](#how-to-read-this) · [0. Global core](#0-global-co
 
 ## How to read this
 
-- **Evidence.** Sections 1 to 6 come from the research reports in `research/` (December 2026), held to `research/RUBRIC.md`: proven author, real evidence, instructions read in full, safe, maintained, adds something new. Most candidates failed. Section 0 is documented in `research/0-core.md`. Section 7 holds the maintainer's picks and packs, read but not benchmarked.
+- **Evidence.** Sections 1 to 6 come from the research reports in `research/` (December 2026), held to `research/RUBRIC.md`: proven author, real evidence, instructions read in full, safe, maintained, adds something new. Most candidates failed. Section 0 is documented in `research/0-core.md`; later additions in `research/8-verification-stages.md` and `research/9-final-sweep.md`. Section 7 holds the maintainer's picks and packs, read but not benchmarked.
 - **Install pattern** (project scope, pinned): `npx -y skills@1.11.0 add <owner/repo>@<sha> -s <skill> -p -a claude-code -y`. Get the sha with `git ls-remote https://github.com/<owner/repo> HEAD` and read that commit before installing.
 - **Trigger.** *auto*: the agent loads it when relevant. *slash*: it only runs when typed, so the project `CLAUDE.md` must say when to type it.
 - **Bold flags** are risks `/shop` must explain before installing.
@@ -53,7 +53,9 @@ Pick by the project's language. These give `craft` concrete per-stack rules.
 | Python | modern-python | trailofbits/skills | New Python projects only | Adds detect-secrets, pip-audit, zizmor. Asks before using its template. |
 | Rust | rust-best-practices | apollographql/skills | Rust projects | Ends with `cargo clippy ... -D warnings` |
 
-No Go skill cleared the bar. Typed languages also get an LSP plugin (section 3).
+| Any | source-driven-development | addyosmani/agent-skills | Framework-heavy code where training data is likely stale | Reads versions from lockfiles, fetches the official docs page for that version, cites it, and flags anything undocumented as unverified. Treats fetched docs as data. Network: fetches doc pages. |
+
+No Go skill cleared the bar. Typed languages also get an LSP plugin (section 3). For live library docs, see Context7 (section 3).
 
 ---
 
@@ -93,6 +95,8 @@ No Drizzle-team skill exists.
 
 **For "where does X live", use LSP plugins, not a skill:** `/plugin install typescript-lsp@claude-plugins-official` (also `pyright-lsp`, `gopls-lsp`, `rust-analyzer-lsp`). Each needs its language server installed, for example `npm i -g typescript-language-server typescript`.
 
+**For current library docs, use Context7 (an MCP server, not a skill):** Upstash's Context7 serves version-specific docs and examples on demand, so the agent stops guessing APIs from memory (417K installs as a Claude plugin). Set up with `npx ctx7 setup`, or `claude mcp add --transport http context7 https://mcp.context7.com/mcp`. **Flags:** your library queries go to Upstash's hosted service; a free API key raises rate limits; the setup command also installs a skill and offers a CLAUDE.md rule. Pairs with `source-driven-development` (section 1).
+
 No feature-mapping skill cleared the bar. `create-verification-skill` (global) writes a per-feature map as part of its harness.
 
 ---
@@ -125,6 +129,7 @@ The global design set (`frontend-design` or `impeccable`, `web-design-guidelines
 | review-animations | emilkowalski/skills | Before shipping motion-heavy UI | slash. Strict reviewer. |
 | break-ui | emilkowalski/skills | A screen has only seen demo data | Reports breaks first; changes nothing until asked |
 | mobile-native | emilkowalski/skills | PWAs, mobile-first web | Never disables zoom |
+| design-taste-frontend (Taste Skill) | Leonxlnx/taste-skill | Marketing sites and landing pages that must not look AI-made | Picks layout, palette and type by the kind of business, bans invented reviews and figures, and runs a real-browser check at four widths. **Installs a Stop hook that runs a Node check after every response (up to three fix rounds); does live web searches for stand-in photos. v2 is marked experimental: pin a commit, or install `design-taste-frontend-v1`.** Overlaps Impeccable; pick one for a project. Sponsored by Emil Kowalski's animations.dev and the Vercel OSS program. |
 
 On motion, Emil's skills win; on visual direction, Impeccable or frontend-design wins. web-design-guidelines (static), Addy's accessibility (rendered page) and Impeccable's audit work at different levels and coexist. Emil's `prototype` shares a name with mattpocock's: install with `--rename emil-prototype` if you want both. No official Tailwind Labs or Motion skill exists.
 
@@ -202,6 +207,9 @@ Read, not benchmarked. Packs bring their own workflow and overlap GroundWork: ch
 |---|---|---|---|
 | prototype | mattpocock/skills | Answering a design question with a throwaway build | auto |
 | writing-plans, subagent-driven-development, using-git-worktrees | obra/superpowers | Multi-day features, parallel agents | |
+| spec-driven-development + planning-and-task-breakdown | addyosmani/agent-skills | You prefer a formal SPEC.md, plan and task files over kickoff's brief | **Auto-triggers on "new project" and "new feature", so it competes with kickoff.** Writes `SPEC.md`, `tasks/plan.md`, `tasks/todo.md`, with approval gates. Kickoff borrows its scope check, deferred list and small-task rule. |
+| idea-refine | addyosmani/agent-skills | An idea is still fuzzy, before kickoff | Divergent then convergent ideation, ending in a one-pager with a "Not doing" list, saved to `docs/ideas/` only after you confirm. Its helper script only creates that folder. Kickoff has a lighter version built in. |
+| GitHub Spec Kit | github/spec-kit | Teams standardizing on spec-driven development across agents | A CLI (`uvx --from git+https://github.com/github/spec-kit.git@<tag> specify init . --ai claude`), not a skill: writes `/speckit.*` commands and a project "constitution". A whole workflow: choose it *instead of* kickoff. Pin a release tag. |
 | poteto-mode | backnotprop/pstack | Lauren Tan's full routed workflow | slash. **Needs `/setup-pstack`, which writes `~/.claude/rules/pstack-models.md` (global).** Ships its own `tdd`, which clashes by name with the global one. |
 | gstack (Core-10) | garrytan/gstack | You want Garry Tan's full sprint (office-hours → autoplan → review → qa → ship) instead of kickoff, code-review, playwright-cli and iterate-pr | **Global only; individual skills don't work without the full install (Bun, compiled binaries). Adds a global destructive-command guard and Stop hook to `~/.claude/settings.json` for every project. Update check on skill start. `/setup-browser-cookies` reads browser cookies via the macOS Keychain. `/gstack-ship` bumps VERSION/CHANGELOG, pushes and opens PRs. Codex review sends code to OpenAI if Codex is signed in.** By its own published evals: the review panel caught 78.9% vs 42.2% of planted bugs at 2.4× cost, the guard caught 98.1% of destructive commands; installed-but-idle showed no gain, and the full ship workflow matched a plain run at 7 to 11× the cost. Don't add its "never use other browser tools" CLAUDE.md line. See `research/7-gstack.md` for the install command. |
 | Superpowers (whole pack) | obra/superpowers | You want its full workflow | `/plugin install superpowers@claude-plugins-official`. Adds a session-start hook. Brings a second `systematic-debugging` and a strict `test-driven-development`. |
@@ -211,11 +219,12 @@ Read, not benchmarked. Packs bring their own workflow and overlap GroundWork: ch
 
 ## Pick one per job
 
+- **Project start:** `kickoff`, Addy Osmani's `spec-driven-development`, or GitHub Spec Kit: one.
 - **Interview:** `kickoff`, not `grill-me`/`grilling` or gstack `/office-hours`. `grilling` auto-triggers on any "grill" phrase, so skills that need it (`grill-with-docs`, `improve-codebase-architecture`) compete with kickoff. Install it with `--rename mp-grilling` if you need them.
 - **TDD:** the global `tdd`, not superpowers `test-driven-development` or pstack's `tdd`.
 - **Debugging:** the global `systematic-debugging`; `diagnosing-bugs` only if you remove it globally.
 - **CLAUDE.md upkeep:** the global `claude-md-improver`; `agents-md` for a one-time rewrite in multi-agent repos.
-- **Design base:** `frontend-design` or `impeccable`.
+- **Design base:** `frontend-design` or `impeccable`; Taste Skill only for marketing pages, and not alongside Impeccable.
 - **Feature flags:** vercel-flags or LaunchDarkly: whichever the project already uses.
 - **Browser driver:** `playwright-cli`, agent-browser, chrome-devtools MCP, or gstack `/browse`: one.
 - **Review:** `code-review` or gstack `/review`. **PRs:** `iterate-pr` or gstack `/gstack-ship`.

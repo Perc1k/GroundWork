@@ -11,6 +11,8 @@ First release for sharing, after an independent review by six reviewers (`resear
 - A six-bucket catalog backed by research reports, plus `research/0-core.md` for the global core and `research/7-gstack.md`.
 - Verification organized by stage (pre-production, deploy, release, post-release, after Cindy Sridharan's taxonomy) with a ladder per quality bar that kickoff writes into a `## Verification` block in `CLAUDE.md`. New situational skills: Sentry's error-to-regression-test set, Grafana k6, Vercel CLI and flags, LaunchDarkly rollouts, Trail of Bits semgrep (`research/8-verification-stages.md`).
 - `craft` requires regression tests that fail before a fix, pass with it, and fail again on revert.
+- A final sweep of forums, awesome lists and registries (`research/9-final-sweep.md`) added Context7 and `source-driven-development` for current library docs, the Taste Skill for marketing pages, and Addy Osmani's spec workflow and GitHub Spec Kit as alternatives to kickoff.
+- `craft`: state assumptions instead of choosing silently, surgical changes only (mention pre-existing dead code, don't delete it), and check current docs instead of memory. Kickoff: a short ideation pass for fuzzy ideas, a capability map for oversized ones, a "Deferred ideas" list, and tasks sized to about five files with acceptance checks.
 - `skills.lock`: every core skill pinned to the commit that was reviewed. `./bootstrap.sh --diff-lock` shows upstream changes.
 - `./bootstrap.sh --uninstall`.
 - `config.local.sh` and `personal.md` (git-ignored) for personal settings, with `.example` templates.

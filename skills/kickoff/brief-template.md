@@ -13,7 +13,10 @@
 - <Observable outcome 2>
 
 ## Out of scope for v1
-- <Explicitly not doing>
+- <Explicitly not doing, and why>
+
+## Deferred ideas
+- <Good ideas parked for later, so they aren't lost or smuggled into v1>
 
 ## Experience
 - **Key flows:** <the 2 or 3 journeys that matter>
