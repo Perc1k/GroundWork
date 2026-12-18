@@ -1,0 +1,45 @@
+name: pinned-skill drift
+
+# Weekly: checks whether any skill pinned in skills.lock has changed upstream,
+# and keeps one open issue listing the changes to review. It never changes pins itself.
+on:
+  schedule:
+    - cron: "17 16 * * 1"   # Mondays 16:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare pins with upstream
+        id: diff
+        run: |
+          ./bootstrap.sh --diff-lock | sed 's/\x1b\[[0-9;]*m//g' | tee drift.txt
+          grep -E 'compare/|reach GitHub' drift.txt | sed -E 's/^ *(–|!) */- /' > changes.txt || true
+          echo "count=$(grep -c . changes.txt || true)" >> "$GITHUB_OUTPUT"
+      - name: Open or update the drift issue
+        if: steps.diff.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "These pinned skills have upstream changes since they were reviewed:"
+            echo
+            cat changes.txt
+            echo
+            echo "To update one: read the changes behind its link, then bump its SHA in \`skills.lock\` and add a line to \`CHANGELOG.md\` (see CONTRIBUTING.md)."
+            echo
+            echo "_Checked $(date -u +%Y-%m-%d) by the pinned-skill drift workflow._"
+          } > body.md
+          gh label create pin-drift --color E8337F --description "Pinned skills changed upstream" 2>/dev/null || true
+          existing=$(gh issue list --label pin-drift --state open --json number -q '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --body-file body.md
+          else
+            gh issue create --title "Pinned skills have upstream changes to review" --label pin-drift --body-file body.md
+          fi

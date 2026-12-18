@@ -1,6 +1,7 @@
 ---
 name: kickoff
-description: Starts a brand-new project properly. Interviews the user one question at a time (or takes a plain description), writes PROJECT_BRIEF.md and a project CLAUDE.md, picks a verification depth, loads matching skills through the shop skill, and plans the first vertical slice before any code. Use when the user wants to start a new project or app from an empty folder, or says "grill me" about something not yet built. Not for existing codebases (use retrofit).
+description: Starts a brand-new project properly, or plans a large new feature in an existing one. For a new project, interviews the user one question at a time (or takes a plain description), writes PROJECT_BRIEF.md and a project CLAUDE.md, picks a verification depth, loads matching skills through the shop skill, and plans the first working version before any code. For a feature ("/kickoff feature"), writes a feature brief in docs/features/ and gets it approved first. Use when the user wants to start a new project or app, plan a big feature, or says "grill me" about something not yet built. Not for setting up an existing codebase (use retrofit).
+argument-hint: "[feature]"
 ---
 
 # Kickoff
@@ -9,7 +10,8 @@ The first hour decides most of a project's quality. Kickoff turns a rough idea i
 
 ## 0. Read the room
 
-- Look at the folder. If it already holds real code, stop and suggest `/retrofit` instead.
+- **Feature mode.** If the user asked for `/kickoff feature`, or wants to add a substantial feature to an existing codebase, follow `feature-mode.md` (next to this file) instead of the steps below.
+- Look at the folder. If it already holds real code and the user isn't planning a feature, suggest `/retrofit` instead.
 - If `PROJECT_BRIEF.md` exists, this isn't a kickoff. Offer to revisit the brief or run `/shop refresh`.
 
 Then offer the two modes in one short message, with grilling as the default:

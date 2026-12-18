@@ -18,6 +18,12 @@
 
 Then open an empty folder and type `/groundwork:kickoff`. For an existing project, `/groundwork:retrofit`.
 
+| Install for | Command |
+|---|---|
+| You, in every project | `claude plugin install groundwork@perc1k` (the default) |
+| Everyone who opens one repo | `claude plugin install groundwork@perc1k --scope project`, then commit `.claude/settings.json` |
+| Just you, in one repo | `claude plugin install groundwork@perc1k --scope local` |
+
 ## Why it's different
 
 - **No code before a plan you approved.** The brief comes first, with scope, stack, quality bar and an explicit "not doing" list. Building starts when you say so.
@@ -33,6 +39,10 @@ Then open an empty folder and type `/groundwork:kickoff`. For an existing projec
 5. **First working version**: the smallest version of the part that matters most, built to the `craft` quality bar and tested before it's called done.
 
 Already have a codebase? **Retrofit** reads the code and git history instead of interviewing you, then joins at step 3.
+
+Later on:
+- **A big new feature?** `/kickoff feature` runs a shorter interview, writes a feature brief in `docs/features/`, and waits for your approval before building.
+- **Ready for real users?** `/launch` builds a launch checklist for your quality bar, runs the safe checks, and asks before every step that touches production.
 
 Works in the terminal and the VS Code extension, on macOS and Linux.
 
@@ -52,7 +62,7 @@ There are two ways in. Pick one.
 
 Or, on Claude Code 2.1.275 and later, in one step: `/plugin install groundwork --marketplace Perc1k/GroundWork`. Agents that read this repo will offer these options too (see `AGENTS.md`).
 
-You get `/groundwork:kickoff`, `/groundwork:retrofit`, `/groundwork:shop` and the `craft` quality bar. Namespacing means they never override a team's own skills of the same name. Plugins can't install global rules, third-party skills or hooks, so for those, also clone the repo and run `./bootstrap.sh --plugin` with any extras below.
+You get `/groundwork:kickoff`, `/groundwork:retrofit`, `/groundwork:shop`, `/groundwork:launch` and the `craft` quality bar. Add `--scope project` to install it for everyone who opens a repo. Namespacing means they never override a team's own skills of the same name. Plugins can't install global rules, third-party skills or hooks, so for those, also clone the repo and run `./bootstrap.sh --plugin` with any extras below.
 
 **B. Clone and bootstrap (everything, short command names).** Needs git and Node.js (for `--core` and `--hook`). Setup runs in a terminal; VS Code's built-in terminal works (`` Ctrl+` ``).
 
@@ -89,6 +99,8 @@ Everything below works in the terminal and in the VS Code Claude panel. Both rea
 |---|---|
 | `/kickoff` | In an empty folder: a one-question-at-a-time interview (or "just describe it"), `PROJECT_BRIEF.md`, `CLAUDE.md`, `DESIGN.md` for UI, a verification depth, skills, and a plan for the first slice. No code until you approve. |
 | `/retrofit` | In an existing repo: reads code, git history and any agent rule files (Cursor, Copilot), asks at most three questions, fixes `CLAUDE.md`, proposes a proof loop, then shops. |
+| `/kickoff feature` | In an existing project: a short interview about one big feature, a feature brief in `docs/features/`, your approval, then a task plan. |
+| `/launch` | Before a release: a checklist matched to your quality bar (tests, secrets, rollback, then accessibility, error tracking, load tests and staged rollout as the bar rises). Runs the safe checks; asks before anything touches production. |
 | `/shop` | Detects the stack and proposes up to 8 skills from the catalog, pinned to the commit it read, with every risk explained. Installs only after you say yes. `/shop refresh` shows what's changed. |
 | *(automatic)* | `craft`, the quality bar: match existing patterns, deep modules, honest names, a slop list, and a polish pass that runs the tests before "done". |
 
@@ -140,7 +152,7 @@ git fetch && git log -p HEAD..origin/main
 git pull && ./bootstrap.sh --core     # re-applies the block and any re-pinned skills
 ```
 
-Maintainers bump pinned skills only after reading upstream changes (`./bootstrap.sh --diff-lock`). Releases are tagged; see [`CHANGELOG.md`](CHANGELOG.md).
+Maintainers bump pinned skills only after reading upstream changes (`./bootstrap.sh --diff-lock`). A weekly GitHub Action runs the same check and keeps one issue open listing what changed. Releases are tagged; see [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Saving tokens
 

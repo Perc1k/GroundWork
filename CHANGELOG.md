@@ -2,6 +2,14 @@
 
 All notable changes. Versions follow [semver](https://semver.org): a new major version means setup changes in a way you have to act on.
 
+## [0.4.0] - 2026-12-18
+
+### Added
+- `/kickoff feature`: plans a big feature in an existing project with a short interview, a feature brief in `docs/features/` (template included), an approval gate, and a task plan.
+- `/launch`: a release checklist matched to the quality bar (always: passing checks, no secrets, a rollback; then accessibility, error tracking, security review, load tests on staging and staged rollouts as the bar rises). Runs only safe checks itself and asks before each production step; records the launch in `docs/launches/`.
+- Weekly GitHub Action (`pin-drift.yml`) that keeps one issue open listing pinned skills with upstream changes.
+- README and `AGENTS.md`: installing for a whole repo (`--scope project`) or just yourself in one repo (`--scope local`).
+
 ## [0.3.1] - 2026-12-18
 
 ### Added

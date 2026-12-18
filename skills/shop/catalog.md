@@ -155,6 +155,8 @@ Kickoff picks a column from the project's quality bar and writes a `## Verificat
 
 Kickoff asks four questions to fill the later stages: where it's hosted, which flag provider (if any), which error tracker, and whether there's an API spec.
 
+**Releases:** GroundWork's `/launch` turns this ladder into a release checklist for the project's bar and asks before every production step.
+
 ### Keeping verification cheap
 
 1. **Derive once, reuse.** `verify-<app>`, k6 scripts, formal models and production-bug regression tests are project assets, listed in `CLAUDE.md`. Agents run them instead of working out how to check each time.

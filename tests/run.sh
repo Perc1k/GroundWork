@@ -54,6 +54,12 @@ check "no bin/ folder (it would put files on Claude's PATH and block claude.ai i
 check "no agents/ folder at the root (Explore stays opt-in)" test ! -e "$REPO/agents"
 check "claude plugin validate passes (if the CLI is installed)" bash -c "! command -v claude >/dev/null || (cd /tmp && claude plugin validate '$REPO' 2>&1 | grep -q 'Validation passed')"
 
+echo "Feature mode and launch"
+check "kickoff routes to feature mode" bash -c "grep -q 'feature-mode.md' '$REPO/skills/kickoff/SKILL.md' && test -s '$REPO/skills/kickoff/feature-mode.md' && test -s '$REPO/skills/kickoff/feature-brief-template.md'"
+check "launch never acts on production without a go-ahead" grep -q "Never deploy, push to production" "$REPO/skills/launch/SKILL.md"
+check "skill descriptions fit the 1024-character limit" bash -c "for f in '$REPO'/skills/*/SKILL.md; do d=\$(grep -m1 '^description: ' \"\$f\" | cut -c14-); [ \${#d} -le 1024 ] || exit 1; done"
+check "drift workflow cleans the dash marker" bash -c "printf '  \\342\\200\\223 a/b: https://github.com/a/b/compare/1...2\\n' | grep -E 'compare/' | sed -E 's/^ *(–|!) */- /' | grep -qx -- '- a/b: https://github.com/a/b/compare/1...2'"
+
 echo "Lockfile"
 check "skills.lock entries all have 40-char commit SHAs" bash -c "grep -vE '^\s*(#|$)' '$REPO/skills.lock' | awk '{print \$NF}' | grep -vqE '^[0-9a-f]{40}$' && exit 1 || exit 0"
 

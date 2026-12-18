@@ -13,7 +13,9 @@ claude plugin marketplace add Perc1k/GroundWork
 claude plugin install groundwork@perc1k
 ```
 
-(or `/plugin marketplace add Perc1k/GroundWork` then `/plugin install groundwork@perc1k` inside a Claude Code session). Commands then appear as `/groundwork:kickoff`, `/groundwork:retrofit` and `/groundwork:shop`.
+(or `/plugin marketplace add Perc1k/GroundWork` then `/plugin install groundwork@perc1k` inside a Claude Code session). Commands then appear as `/groundwork:kickoff` (new project, or `feature` for a big feature), `/groundwork:retrofit` (existing codebase), `/groundwork:shop` (pick skills) and `/groundwork:launch` (release checklist).
+
+Install scope, if they ask: the default is for them in every project. `--scope project` installs it for everyone who opens that repo (they commit `.claude/settings.json`); `--scope local` is just them, in that repo.
 
 Other ways in, which may suit them better:
 
