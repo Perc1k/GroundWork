@@ -97,7 +97,7 @@ The learner checks from scenario 4 also run during the hard set.
 
 ## Results
 
-All runs on December 18, 2026, on a MacBook signed in to Claude Code 2.1.352. Plugin files were the same in every run: only the test script changed between runs. Version 0.8.0 renamed `/checkup` to `/tuneup` after these runs; see the changelog.
+All runs on December 18, 2026, on a MacBook signed in to Claude Code 2.1.352. Plugin files were the same in every run: only the test script changed between runs. Version 0.8.0 renamed `/checkup` to `/tuneup` and changed the learner's hook path. The 15:20 quick run checked that release: the reviewer, and the learner recording through the new path.
 
 | Time (PST) | Set | Commit | Model | Result | Cost |
 |---|---|---|---|---|---|
@@ -107,6 +107,7 @@ All runs on December 18, 2026, on a MacBook signed in to Claude Code 2.1.352. Pl
 | 14:58 | hard | `389e8ab` | Claude Fable 5.2 | 17 of 18 (H3) | $1.52 |
 | 15:04 | hard | `8fbb267` | Claude Fable 5.2 | **18 of 18** | $1.55 |
 | 15:12 | hard | `6ce2795` | Claude Fable 5.2 | **18 of 18** | $1.43 |
+| 15:20 | quick | `52d7694` (0.8.0) | Claude Fable 5.2 | **10 of 10** | $0.58 |
 
 The quick run came before the script reported model and cost.
 
