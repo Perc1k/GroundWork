@@ -1,22 +1,40 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+    <img alt="GroundWork: lay the groundwork, then build. A kickoff interview writes the brief, nothing is built until you approve it, then setup, vetted skills for your stack, and a first slice verified before done. Existing repos join through /retrofit." src="assets/hero-light.svg" width="100%">
+  </picture>
+</p>
+
 # GroundWork
 
 [![ci](https://github.com/Perc1k/GroundWork/actions/workflows/ci.yml/badge.svg)](https://github.com/Perc1k/GroundWork/actions/workflows/ci.yml)
 
-**A project-kickoff foundation for Claude Code.** Every new project starts with a short interview, gets a written brief, picks a small set of vetted agent skills that fit its stack, and is built to a clear quality bar with real verification.
+**A Claude Code plugin that makes every project start well.** Instead of prompting straight into code, Claude interviews you, writes down what you're building and what you're not, waits for your approval, sets up the checks that prove the work runs, and brings in only the skills your stack needs, each one read and pinned to the commit that was reviewed.
 
 ```
-newproject my-idea      # or open an empty folder in Claude and type /kickoff
+/plugin marketplace add Perc1k/GroundWork
+/plugin install groundwork@perc1k
 ```
 
-```
- new folder ──▶ /kickoff ──▶ interview ──▶ PROJECT_BRIEF.md ──▶ CLAUDE.md ──▶ /shop ──▶ first slice
-                             (or just      (scope, stack,       (commands,    (skills     (built with craft,
-                              describe)     quality bar)         verify depth) by stack)   verified before done)
+Then open an empty folder and type `/groundwork:kickoff`. For an existing project, `/groundwork:retrofit`.
 
- existing repo ──▶ /retrofit ──▶ reads the code ──▶ fixes CLAUDE.md ──▶ proof loop ──▶ /shop
-```
+## Why it's different
 
-**Who it's for:** anyone using Claude Code (terminal or VS Code) who wants projects to start well and stay well-built, without hunting for skills. Works on macOS and Linux.
+- **No code before a plan you approved.** The brief comes first, with scope, stack, quality bar and an explicit "not doing" list. Building starts when you say so.
+- **Skills you can trust.** Six research passes held every candidate to one written bar, and most failed. What's left is pinned to the exact commit that was read, with risks flagged in plain words.
+- **Proof, not promises.** Verification depth follows your quality bar: a smoke test for a prototype, up to load tests and staged rollouts for production. Nothing is "done" until the checks run.
+
+## How it works
+
+1. **Kickoff** interviews you one question at a time, each with a recommended answer. Or you just describe it.
+2. **The brief** (`PROJECT_BRIEF.md`) records scope, stack, quality bar and what's out of scope. You approve it.
+3. **Setup** writes `CLAUDE.md` with the commands that prove the work, pre-approves safe commands, and adds format-on-edit.
+4. **Shop** picks a few vetted skills that fit your stack.
+5. **First slice**: the smallest end-to-end version of the valuable part, built to the `craft` quality bar and verified before it's called done.
+
+Already have a codebase? **Retrofit** reads the code and git history instead of interviewing you, then joins at step 3.
+
+Works in the terminal and the VS Code extension, on macOS and Linux.
 
 ## Contents
 [Quick start](#quick-start) · [What setup changes](#what-setup-changes) · [Using it](#using-it) · [The catalog](#the-catalog) · [Personalize](#personalize) · [Work laptops](#work-laptops) · [Updating](#updating) · [Saving tokens](#saving-tokens) · [Credits](#credits)
