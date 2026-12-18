@@ -25,7 +25,7 @@ Skills already available (your available-skills list, plus `.claude/skills/`) do
 
 1. **The catalog**, `catalog.md` next to this file, by bucket. Respect each entry's flags, dependencies and the "pick one per job" rules. For evidence and rejected alternatives, read the matching report in `research/` (next to this file).
 2. **The user's own GitHub**, only on a personal machine: `gh search code --owner "$(gh api user -q .login)" --filename SKILL.md`. Skip this aisle, and say so, if `gh` fails, isn't signed in, or is signed in to a work account the user didn't mean.
-3. **Public registries**, only for needs the first two don't cover: `npx -y skills@1.11.0 find <query>`. If a broad query like `react` returns nothing, the registry is unreachable: say so and skip this aisle. Never conclude that nothing exists. Registry finds are proposals only; vet them like everything else.
+3. **Public registries**, only for needs the first two don't cover: `npx -y skills@1.11.0 find <query> --no-telemetry`. If a broad query like `react` returns nothing, the registry is unreachable: say so and skip this aisle. Never conclude that nothing exists. Registry finds are proposals only; vet them like everything else.
 
 ## 4. Match
 
@@ -50,7 +50,7 @@ Show the loadout as a table: bucket, skill, source and commit, why, flags. Spell
 Then:
 
 1. In an existing repo, ask which branch to use before changing anything.
-2. Install each pinned to its commit: `npx -y skills@1.11.0 add <owner/repo>@<sha> -s <skill> -p -a claude-code -y`. For the user's own skills, copy the folder into `.claude/skills/`.
+2. Install each pinned to its commit: `npx -y skills@1.11.0 add <owner/repo>@<sha> -s <skill> -p -a claude-code -y --no-telemetry`. For the user's own skills, copy the folder into `.claude/skills/`.
 3. Add a "Skills for this project" section to the project `CLAUDE.md` if it has none, with one line per skill saying when it's used. Fill the brief's "Skills loadout" only if a brief exists.
 4. Commit `.claude/skills/` and `skills-lock.json` together, if the user wants them shared. Teammates restore them with `npx skills install`.
 5. Report what was installed, where, and at which commit.

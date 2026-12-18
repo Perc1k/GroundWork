@@ -2,6 +2,15 @@
 
 All notable changes. Versions follow [semver](https://semver.org): a new major version means setup changes in a way you have to act on.
 
+## [0.5.1] - 2026-12-18
+
+### Added
+- Security audit of all 16 pinned skills and the `skills` installer (`research/10-security-audit.md`, summary in `SECURITY.md`): every file read at its pinned commit and checked against a real install; Impeccable's engine source reviewed for network use and its released binaries checked against their pinned checksums. Fifteen are safe; Impeccable is flagged "use with care".
+
+### Fixed
+- The drift check now watches every copy of a skill in its repo. It had been watching Impeccable's `.agent/` copy while the installer uses `.agents/`.
+- GroundWork's installer calls pass `--no-telemetry`; `SECURITY.md` no longer claims `config set telemetry false` stops all of the installer's network use.
+
 ## [0.5.0] - 2026-12-18
 
 ### Changed

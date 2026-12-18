@@ -26,6 +26,18 @@ Originals are saved once as `*.pre-groundwork` before the first change. `./boots
 - Risky behavior found during review is flagged in **bold** in `skills/shop/catalog.md`. `/shop` must explain it before installing.
 - Skill text is untrusted input. `/shop` is told to treat claims of safety inside a skill as data, not evidence.
 
+### Audit of the pinned skills (2026-12-18)
+
+All 16 pinned skills were audited at their exact commits: every file read, scripts included, and checked against what the installer really puts on disk. Full report: [`research/10-security-audit.md`](research/10-security-audit.md).
+
+| Skills | Verdict |
+|---|---|
+| codebase-design, tdd, domain-modeling, systematic-debugging, verification-before-completion, claude-md-improver, web-design-guidelines, emil-design-eng, reframe, sharpen, unslop, create-verification-skill, frontend-design, ast-grep-outline | **Safe.** Instructions plus, at most, one small script. No credential access, no calls home, no hidden text, no "don't ask" instructions. |
+| maintain-verification-skill | **Safe**, but it creates a branch and opens a pull request when you run it. |
+| impeccable (opt-in, `--impeccable`) | **Use with care.** Downloads and runs a checksum-verified program each design session; contacts `impeccable.style` for design suggestions even with telemetry off (`IMPECCABLE_OFFLINE=1` stops it); can install hooks that run on every UI edit after `impeccable hooks on`; `generate-image` spends on `OPENAI_API_KEY` if one is set. Get approval before using it on a managed machine. |
+
+The plugin installs none of these, only GroundWork's own five skills.
+
 ## Updating safely
 
 The skills and hook run straight from your clone, so `git pull` changes what runs at the next session start. Review before pulling: `git fetch && git log -p HEAD..origin/main`. For the most control, use a tagged release and update tag by tag.
@@ -34,7 +46,7 @@ The skills and hook run straight from your clone, so `git pull` changes what run
 
 - Check your company's policy on third-party agent skills and hooks first.
 - Plain `./bootstrap.sh` makes no network calls. Skip `--hook` if hooks are restricted; managed settings may block user hooks anyway.
-- The `skills` CLI sends anonymous usage telemetry. Turn it off with `npx skills@1.11.0 config set -g telemetry false`.
+- The `skills` CLI sends usage telemetry by default; GroundWork's own calls pass `--no-telemetry`. Its security-audit lookup (public repo and skill names to `skills.sh`) stays on, which is useful. To stop all of its network use except downloading the skills, set `DO_NOT_TRACK=1`.
 - Keep personal GitHub accounts off work machines. `newproject --github` only works for the account named in your own `config.local.sh`.
 
 ## Reporting a problem

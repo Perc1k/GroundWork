@@ -74,6 +74,13 @@ check "drift: unrelated upstream commits don't count" bash -c "$(declare -f drif
 check "drift: a change to the skill's folder is reported" bash -c "$(declare -f drift); UP='$UP' DL='$DL'; drift | grep -q 'tidy: 1 file(s) changed in skills/tidy'"
 ( cd "$UP/me/skills" && git mv skills/tidy skills/neat && git commit -qm move )
 check "drift: a skill found by its name after a move is reported" bash -c "$(declare -f drift); UP='$UP' DL='$DL'; drift | grep -q 'tidy: .*changed in skills/neat'"
+( cd "$UP/me/skills" && mkdir -p .agents/skills/neat .claude/skills/neat && cp skills/neat/SKILL.md .agents/skills/neat/ && cp skills/neat/SKILL.md .claude/skills/neat/ && git add -A && git commit -qm copies )
+PIN2="$(git -C "$UP/me/skills" rev-parse HEAD)"; printf 'me/skills neat %s\n' "$PIN2" > "$DL/skills.lock"
+( cd "$UP/me/skills" && echo x >> .claude/skills/neat/SKILL.md && git commit -qam "change only one copy" )
+check "drift: a change to any copy of a skill is reported, not only the first" bash -c "$(declare -f drift); UP='$UP' DL='$DL'; drift | grep -q 'neat: 1 file(s) changed in'"
+mkdir -p "$UP/me/skills/tests/fixture/neat" && ( cd "$UP/me/skills" && git reset -q --hard "$PIN2" && cp skills/neat/SKILL.md tests/fixture/neat/ && git add -A && git commit -qm fixture )
+check "drift: test fixtures don't count as copies" bash -c "$(declare -f drift); UP='$UP' DL='$DL'; drift | grep -q 'neat: unchanged'"
+check "installs skip skills CLI usage tracking" bash -c "grep -q 'claude-code -y --no-telemetry' '$REPO/bootstrap.sh' && grep -c -- '--no-telemetry' '$REPO/skills/shop/SKILL.md' | grep -qx 2"
 check "drift: an unreachable repo is a warning, not a crash" bash -c "GROUNDWORK_GIT_BASE=/nonexistent '$DL/bootstrap.sh' --diff-lock 2>&1 | grep -q \"couldn't reach\""
 check "README team settings block is valid JSON naming the marketplace" node -e "
 const t=require('fs').readFileSync('$REPO/README.md','utf8');
@@ -82,6 +89,7 @@ const j=JSON.parse(m[1]); const mk=require('$REPO/.claude-plugin/marketplace.jso
 if(!j.extraKnownMarketplaces[mk.name]||j.extraKnownMarketplaces[mk.name].source.repo!=='Perc1k/GroundWork'||!j.enabledPlugins['groundwork@'+mk.name]) process.exit(1)"
 check "docs name the path bootstrap links newproject into" bash -c "! grep -rn '\\.local/scripts' '$REPO/README.md' '$REPO/SECURITY.md' '$REPO/AGENTS.md'"
 check "README lists every GroundWork skill bootstrap links" bash -c "for d in '$REPO'/skills/*/; do n=\$(basename \"\$d\"); grep -q \"\\\`\$n\\\`\" '$REPO/README.md' || exit 1; done"
+check "security audit covers every pinned skill at its pinned commit" bash -c "grep -v '^#' '$REPO/skills.lock' | grep . | while read -r a b c d; do case \"\$a\" in design|needs-ast-grep) s=\$c; h=\$d;; *) s=\$b; h=\$c;; esac; grep -q \"^| \\*\\*\$s\\*\\* |\\|^| \$s |\" '$REPO/research/10-security-audit.md' || exit 1; grep -q \"@ \${h:0:7} |\" '$REPO/research/10-security-audit.md' || exit 1; done"
 check "drift workflow matches the check's wording" bash -c "grep -q 'changed in|removed or moved' '$REPO/.github/workflows/pin-drift.yml'"
 
 echo "Lockfile"

@@ -11,7 +11,7 @@ Thanks for helping. GroundWork stays useful by staying small and trustworthy, so
 ## Changing a pinned core skill
 
 1. Run `./bootstrap.sh --diff-lock` and read the upstream changes behind the link.
-2. Update the SHA in `skills.lock` and add a line to `CHANGELOG.md` saying what changed upstream and why it's safe.
+2. Update the SHA in `skills.lock` and add a line to `CHANGELOG.md` saying what changed upstream and why it's safe. Then update that skill's row in `research/10-security-audit.md` (its pin, and anything the new version runs, contacts or writes). The tests fail until the audit names the new pin.
 
 ## Changing GroundWork's own skills or scripts
 

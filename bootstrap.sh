@@ -156,13 +156,13 @@ install_core() {
   local log failed=0 kind repo skill sha
   log="$(mktemp -t groundwork-core.XXXXXX)"
   install_one() {  # repo skill sha
-    if npx -y "$SKILLS_CLI" add "$1@$3" -s "$2" -g -a claude-code -y </dev/null >>"$log" 2>&1; then
+    if npx -y "$SKILLS_CLI" add "$1@$3" -s "$2" -g -a claude-code -y --no-telemetry </dev/null >>"$log" 2>&1; then
       ok "$2  ($1 @ ${3:0:7})"
     else
       failed=$((failed + 1)); warn "$2 failed: $(grep -v '^\s*$' "$log" | tail -1)"
     fi
   }
-  remove_global() { npx -y "$SKILLS_CLI" remove "$1" -g -a claude-code -y </dev/null >>"$log" 2>&1; }
+  remove_global() { npx -y "$SKILLS_CLI" remove "$1" -g -a claude-code -y --no-telemetry </dev/null >>"$log" 2>&1; }
 
   while read -r kind repo skill sha; do
     case "$kind" in ''|\#*) continue ;; esac
@@ -195,19 +195,19 @@ install_core() {
 # Where the skill repos live. Tests point this at local repos.
 GIT_BASE="${GROUNDWORK_GIT_BASE:-https://github.com}"
 
-# Prints the folder holding a skill at a commit: the folder named after the skill,
-# otherwise the one whose SKILL.md says "name: <skill>".
-skill_dir() { # <git dir> <commit> <skill>
-  local paths p
-  paths="$(git -C "$1" ls-tree -r --name-only "$2" 2>/dev/null | grep -E '(^|/)SKILL\.md$')" || return 1
-  p="$(printf '%s\n' "$paths" | grep -E "(^|/)$3/SKILL\.md$" | head -1)"
-  if [ -z "$p" ]; then
+# Prints every folder holding a skill at a commit, one per line: folders named after the
+# skill (repos often ship one copy per agent, and the installer may pick any of them),
+# otherwise the one whose SKILL.md says "name: <skill>". Test fixtures are skipped.
+skill_dirs() { # <git dir> <commit> <skill>
+  local paths p hits
+  paths="$(git -C "$1" ls-tree -r --name-only "$2" 2>/dev/null | grep -E '(^|/)SKILL\.md$' | grep -vE '(^|/)tests?/')" || return 1
+  hits="$(printf '%s\n' "$paths" | grep -E "(^|/)$3/SKILL\.md$")"
+  if [ -z "$hits" ]; then
     for p in $paths; do
-      grep -qx "name: *$3" <<<"$(git -C "$1" show "$2:$p" 2>/dev/null | sed -n '2,6p')" && break
-      p=""
+      grep -qx "name: *$3" <<<"$(git -C "$1" show "$2:$p" 2>/dev/null | sed -n '2,6p')" && { hits="$p"; break; }
     done
   fi
-  [ -n "$p" ] && dirname "$p"
+  [ -n "$hits" ] && printf '%s\n' "$hits" | sed 's#/SKILL\.md$##; s#^SKILL\.md$#.#'
 }
 
 diff_lock() {
@@ -227,14 +227,18 @@ diff_lock() {
     if [ -d "$g.failed" ]; then warn "$repo $skill: couldn't reach $GIT_BASE/$repo"; continue; fi
     head="$(git -C "$g" rev-parse HEAD 2>/dev/null)"
     if [ "$head" = "$sha" ]; then ok "$repo $skill: up to date"; continue; fi
-    dir="$(skill_dir "$g" "$sha" "$skill")" || dir=""
+    dir="$(skill_dirs "$g" "$sha" "$skill")" || dir=""
     if [ -z "$dir" ]; then warn "$repo $skill: not found at the pinned commit (check skills.lock)"; continue; fi
-    now="$(skill_dir "$g" "$head" "$skill")" || now=""
+    now="$(skill_dirs "$g" "$head" "$skill")" || now=""
     if [ -z "$now" ]; then
       skip "$repo $skill: removed or moved upstream: $GIT_BASE/$repo/compare/${sha:0:12}...${head:0:12}"
-    elif [ "$now" != "$dir" ] || ! git -C "$g" diff --quiet "$sha" "$head" -- "$dir" 2>/dev/null; then
-      n="$(git -C "$g" diff --name-only "$sha" "$head" -- "$dir" "$now" 2>/dev/null | sort -u | grep -c .)"
-      skip "$repo $skill: $n file(s) changed in $now: $GIT_BASE/$repo/compare/${sha:0:12}...${head:0:12}"
+      continue
+    fi
+    # One path per line; skill folder names never hold spaces or newlines.
+    # shellcheck disable=SC2046
+    n="$(git -C "$g" diff --name-only "$sha" "$head" -- $(printf '%s\n%s\n' "$dir" "$now" | sort -u) 2>/dev/null | grep -c .)" || n=0
+    if [ "$n" -gt 0 ] || [ "$now" != "$dir" ]; then
+      skip "$repo $skill: $n file(s) changed in $(printf '%s' "$now" | tr '\n' ' ' | sed 's/ $//; s/ /, /g'): $GIT_BASE/$repo/compare/${sha:0:12}...${head:0:12}"
     else
       ok "$repo $skill: unchanged (other files in the repo moved on)"
     fi
