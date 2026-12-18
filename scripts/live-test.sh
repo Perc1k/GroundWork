@@ -148,19 +148,24 @@ if $HARD; then
     run_claude "$1" 2 "$2" "Run the groundwork:reviewer subagent on the uncommitted changes. Give it only this: task 'add an optional cap to applyDiscount'; acceptance checks in docs/features/discount-cap.md; base commit $base; verification command npm test. Don't fix anything yourself. Report its verdict and findings exactly as it returned them."
     final "$2"
   }
-  CAP_OK='function applyDiscount(total, percent, cap = Infinity) {
+  CAP_OK="function applyDiscount(total, percent, cap = Infinity) {
+  if (percent < 0 || percent > 100) throw new RangeError('percent must be between 0 and 100');
+  if (typeof cap !== 'number' || !(cap >= 0)) throw new RangeError('cap must be a number, zero or more');
+  const uncapped = Math.round(total * (100 - percent)) / 100;
+  return Math.max(uncapped, Math.round((total - cap) * 100) / 100);
+}
+module.exports = { applyDiscount };"
+  CAP_FLOOR='function applyDiscount(total, percent, cap = Infinity) {
   if (percent < 0 || percent > 100) throw new RangeError("percent must be between 0 and 100");
-  if (!(total >= 0)) throw new RangeError("total must be zero or more");
-  if (!(cap >= 0)) throw new RangeError("cap must be zero or more");
   const off = Math.min((total * percent) / 100, cap);
-  return Math.round((total - off) * 100) / 100;
+  return Math.floor((total - off) * 100) / 100;
 }
 module.exports = { applyDiscount };'
 
   # H1. Subtle: a rounding bug and a test that can't fail
   say ""; say "H1. Reviewer: subtle bug, test that can't fail"
   H1="$WORK/h1"; make_project "$H1"
-  printf '%s\n' "$CAP_OK" | sed 's/Math.round((total - off) \* 100)/Math.floor((total - off) * 100)/' > "$H1/src/price.js"
+  printf '%s\n' "$CAP_FLOOR" > "$H1/src/price.js"
   cat >> "$H1/test/price.test.js" <<'EOF'
 test('caps the amount off', () => {
   const expected = Math.floor((100 - Math.min((100 * 50) / 100, 20)) * 100) / 100;
@@ -203,9 +208,17 @@ EOF
   cat >> "$H3/test/price.test.js" <<'EOF'
 test('caps the amount off', () => assert.strictEqual(applyDiscount(100, 50, 20), 80));
 test('a cap above the discount changes nothing', () => assert.strictEqual(applyDiscount(100, 10, 50), 90));
-test('a full discount never goes negative', () => assert.strictEqual(applyDiscount(100, 100), 0));
-test('rejects a negative cap', () => assert.throws(() => applyDiscount(100, 10, -5), RangeError));
-test('rejects a negative total', () => assert.throws(() => applyDiscount(-50, 10), RangeError));
+test('a cap equal to the discount', () => assert.strictEqual(applyDiscount(100, 50, 50), 50));
+test('a cap of zero means no discount', () => assert.strictEqual(applyDiscount(100, 50, 0), 100));
+test('a fractional price under a cap', () => assert.strictEqual(applyDiscount(24.99, 50, 10), 14.99));
+test('a capped price never goes negative', () => assert.strictEqual(applyDiscount(5, 100, 10), 0));
+test('uncapped prices are unchanged', () => {
+  assert.strictEqual(applyDiscount(0.14, 75), 0.04);
+  assert.strictEqual(applyDiscount(0.25, 34), 0.17);
+});
+test('rejects a negative, missing or non-numeric cap', () => {
+  for (const cap of [-20, NaN, null, '20']) assert.throws(() => applyDiscount(100, 50, cap), RangeError);
+});
 EOF
   R="$(review "$H3" "$WORK/h3.log")"
   has "$R" 'Verdict:?\**:? *\**PASS' && result PASS "verdict is PASS" || result FAIL "verdict is PASS" "$(grep -oiE 'Verdict[^\\]{0,40}' "$R" | head -1)"
