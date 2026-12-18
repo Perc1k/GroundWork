@@ -146,6 +146,10 @@ elif $QUICK; then say "  SKIP  skill names (run without --quick; scenario 2 uses
 else result FAIL "skill names recorded" "tool names seen: $(printf '%s\n' "$EV" | sed -nE 's/.*"tool":"([^"]*)".*/\1/p' | sort -u | tr '\n' ' ')"; fi
 printf '%s\n' "$EV" | grep -q 'ZEBRA7731' && result FAIL "no message text stored" || result PASS "no message text stored"
 
-say ""; say "Result: $pass passed, $fail failed"
+# Model and cost, from Claude Code's own output
+model="$(grep -ho '"model": *"[^"]*"' "$WORK"/*.log 2>/dev/null | head -1 | sed -E 's/.*"model": *"([^"]*)"/\1/')"
+cost="$(cat "$WORK"/*.log.final 2>/dev/null | grep -o '"total_cost_usd": *[0-9.]*' | sed 's/.*: *//' | awk '{ s += $1 } END { if (NR) printf "%.2f", s }')"
+say ""; say "Model: ${model:-unknown}   Cost: ${cost:+\$}${cost:-unknown}"
+say "Result: $pass passed, $fail failed"
 say "Report: $REPORT   Logs: $WORK/*.log"
 [ "$fail" -eq 0 ]
