@@ -20,7 +20,7 @@ jobs:
         id: diff
         run: |
           ./bootstrap.sh --diff-lock | sed 's/\x1b\[[0-9;]*m//g' | tee drift.txt
-          grep -E 'compare/|reach GitHub' drift.txt | sed -E 's/^ *(–|!) */- /' > changes.txt || true
+          grep -E "changed in|removed or moved|couldn't reach|not found at" drift.txt | sed -E 's/^ *(–|!) */- /' > changes.txt || true
           echo "count=$(grep -c . changes.txt || true)" >> "$GITHUB_OUTPUT"
       - name: Open or update the drift issue
         if: steps.diff.outputs.count != '0'
@@ -28,7 +28,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           {
-            echo "These pinned skills have upstream changes since they were reviewed:"
+            echo "These pinned skills changed upstream since they were reviewed (other files in their repos are ignored):"
             echo
             cat changes.txt
             echo
@@ -37,9 +37,18 @@ jobs:
             echo "_Checked $(date -u +%Y-%m-%d) by the pinned-skill drift workflow._"
           } > body.md
           gh label create pin-drift --color E8337F --description "Pinned skills changed upstream" 2>/dev/null || true
-          existing=$(gh issue list --label pin-drift --state open --json number -q '.[0].number')
+          existing=$(gh api "repos/${{ github.repository }}/issues?labels=pin-drift&state=open" -q '.[0].number')
           if [ -n "$existing" ]; then
             gh issue edit "$existing" --body-file body.md
           else
             gh issue create --title "Pinned skills have upstream changes to review" --label pin-drift --body-file body.md
           fi
+      - name: Close the drift issue when nothing needs review
+        if: steps.diff.outputs.count == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh api "repos/${{ github.repository }}/issues?labels=pin-drift&state=open" -q '.[].number'); do
+            gh api -X POST "repos/${{ github.repository }}/issues/$n/comments" -f body="Every pinned skill is up to date or unchanged upstream as of $(date -u +%Y-%m-%d). Closing."
+            gh api -X PATCH "repos/${{ github.repository }}/issues/$n" -f state=closed -f state_reason=completed
+          done

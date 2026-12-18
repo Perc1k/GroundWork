@@ -8,7 +8,7 @@
 #   ./bootstrap.sh --fast-explore  opt-in: run Claude Code's codebase searches (the Explore subagent) on Haiku
 #   ./bootstrap.sh --all         --core and --hook (not --fast-explore)
 #   ./bootstrap.sh --plugin      you installed GroundWork as a Claude Code plugin: skip linking its skills
-#   ./bootstrap.sh --diff-lock   show what changed upstream since each pinned skill (changes nothing)
+#   ./bootstrap.sh --diff-lock   show which pinned skills changed upstream (changes nothing)
 #   ./bootstrap.sh --uninstall   remove everything GroundWork added
 
 set -euo pipefail
@@ -192,17 +192,52 @@ install_core() {
   [ "$failed" -eq 0 ] || { warn "$failed skill(s) failed to install."; return 1; }
 }
 
+# Where the skill repos live. Tests point this at local repos.
+GIT_BASE="${GROUNDWORK_GIT_BASE:-https://github.com}"
+
+# Prints the folder holding a skill at a commit: the folder named after the skill,
+# otherwise the one whose SKILL.md says "name: <skill>".
+skill_dir() { # <git dir> <commit> <skill>
+  local paths p
+  paths="$(git -C "$1" ls-tree -r --name-only "$2" 2>/dev/null | grep -E '(^|/)SKILL\.md$')" || return 1
+  p="$(printf '%s\n' "$paths" | grep -E "(^|/)$3/SKILL\.md$" | head -1)"
+  if [ -z "$p" ]; then
+    for p in $paths; do
+      grep -qx "name: *$3" <<<"$(git -C "$1" show "$2:$p" 2>/dev/null | sed -n '2,6p')" && break
+      p=""
+    done
+  fi
+  [ -n "$p" ] && dirname "$p"
+}
+
 diff_lock() {
-  say "Upstream changes since each pin (open a link to review before bumping skills.lock)"
-  local seen="" kind repo skill sha head
+  say "Upstream changes to each pinned skill (review the link before bumping skills.lock)"
+  local tmp kind repo skill sha head dir now n g
+  tmp="$(mktemp -d)"
+  # shellcheck disable=SC2064
+  trap "rm -rf '$tmp'" EXIT
   while read -r kind repo skill sha; do
     case "$kind" in ''|\#*) continue ;; design|needs-ast-grep) ;; *) sha="$skill"; skill="$repo"; repo="$kind" ;; esac
-    case " $seen " in *" $repo@$sha "*) continue ;; esac
-    seen="$seen $repo@$sha"
-    head="$(git ls-remote "https://github.com/$repo" HEAD 2>/dev/null | cut -f1)"
-    if [ -z "$head" ]; then warn "$repo: couldn't reach GitHub"
-    elif [ "$head" = "$sha" ]; then ok "$repo: up to date"
-    else skip "$repo: https://github.com/$repo/compare/${sha:0:12}...${head:0:12}"; fi
+    g="$tmp/$(printf '%s' "$repo" | tr '/' '_')"
+    if [ ! -d "$g" ]; then
+      git clone -q --bare --filter=blob:none "$GIT_BASE/$repo" "$g" >/dev/null 2>&1 \
+        || git clone -q --bare "$GIT_BASE/$repo" "$g" >/dev/null 2>&1 \
+        || { mkdir -p "$g.failed" "$g"; }
+    fi
+    if [ -d "$g.failed" ]; then warn "$repo $skill: couldn't reach $GIT_BASE/$repo"; continue; fi
+    head="$(git -C "$g" rev-parse HEAD 2>/dev/null)"
+    if [ "$head" = "$sha" ]; then ok "$repo $skill: up to date"; continue; fi
+    dir="$(skill_dir "$g" "$sha" "$skill")" || dir=""
+    if [ -z "$dir" ]; then warn "$repo $skill: not found at the pinned commit (check skills.lock)"; continue; fi
+    now="$(skill_dir "$g" "$head" "$skill")" || now=""
+    if [ -z "$now" ]; then
+      skip "$repo $skill: removed or moved upstream: $GIT_BASE/$repo/compare/${sha:0:12}...${head:0:12}"
+    elif [ "$now" != "$dir" ] || ! git -C "$g" diff --quiet "$sha" "$head" -- "$dir" 2>/dev/null; then
+      n="$(git -C "$g" diff --name-only "$sha" "$head" -- "$dir" "$now" 2>/dev/null | sort -u | grep -c .)"
+      skip "$repo $skill: $n file(s) changed in $now: $GIT_BASE/$repo/compare/${sha:0:12}...${head:0:12}"
+    else
+      ok "$repo $skill: unchanged (other files in the repo moved on)"
+    fi
   done < "$REPO/skills.lock"
 }
 
@@ -238,7 +273,7 @@ if $want_plugin; then
   for dest in "$SKILLS_DIR"/*; do
     if links_into_repo "$dest"; then rm -f "$dest"; ok "removed linked copy of $(basename "$dest") (the plugin provides it)"; fi
   done
-  ok "use /groundwork:kickoff, /groundwork:retrofit, /groundwork:shop"
+  ok "use /groundwork:kickoff, /groundwork:retrofit, /groundwork:shop, /groundwork:launch"
 else
   say "1. GroundWork skills → $SKILLS_DIR"
   link_skills

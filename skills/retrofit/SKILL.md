@@ -37,6 +37,7 @@ Skip any the user already answered.
 - A guidance file exists: if `claude-md-improver` is installed, run it on the root file only, with a budget of about 80 lines, so every addition comes with a cut. Report first, edit after approval. Otherwise check every command and path against reality and propose fixes as a diff.
 - Next.js: follow the Next.js note in `catalog.md` (next to this file). Ask before running anything.
 - **Speed setup**, from `speed-setup.md` (next to this file): propose pre-approved safe commands and a format-after-edit hook if the project lacks them. For big or multi-area repos, move area-specific guidance out of the root file into path-scoped `.claude/rules/` or folder `CLAUDE.md` files, so it loads only where it's needed. Write only after approval; on a shared repo, ask shared or personal.
+- **Team setup** (shared repo, and only if the user wants teammates to have GroundWork too): offer to add the marketplace and plugin to `.claude/settings.json`, using the JSON under "For a team" in GroundWork's README (`extraKnownMarketplaces` for `Perc1k/GroundWork` plus `enabledPlugins` for `groundwork@perc1k`). Merge into existing settings; never drop keys. Tell them each teammate runs `claude plugin install groundwork@perc1k --scope project` once.
 
 Don't write `PROJECT_BRIEF.md` unless the user wants one. If they do, fill it from the code and mark guesses as guesses.
 

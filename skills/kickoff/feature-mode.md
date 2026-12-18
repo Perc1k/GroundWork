@@ -8,7 +8,7 @@ Use it when the change spans several files or areas, changes data or an API, or 
 
 Before asking anything, in one pass:
 
-- Read `CLAUDE.md` (or `AGENTS.md`), `PROJECT_BRIEF.md`, `DESIGN.md` and `docs/MAP.md` if they exist.
+- Read `CLAUDE.md` (or `AGENTS.md`), `PROJECT_BRIEF.md`, `DESIGN.md` and `docs/MAP.md` if they exist, plus any brief in `docs/features/` that overlaps this one (extend it rather than starting a rival).
 - Find the code the feature will touch. Use the Explore subagent or targeted searches; don't read whole folders.
 - Note the project's verification depth and commands in `CLAUDE.md`.
 
@@ -45,4 +45,4 @@ Break it into tasks, each with an acceptance check ("done when…"), how it'll b
 
 ## Finish
 
-Summarize what shipped against "done means", which checks ran and their results, and anything left in "Later". If the project is heading to users, suggest `/launch`.
+Set the feature brief's status to shipped with today's date. Summarize what shipped against "done means", which checks ran and their results, and anything left in "Later". If the project is heading to users, suggest `/launch`.

@@ -17,11 +17,12 @@ Find out, from config files first and only then by asking: where it's hosted, ho
 
 ## 2. Build the checklist
 
-Use the verification ladder in `catalog.md` (next to this file, section 6). Every bar gets the "Always" items; each later stage applies from the bar shown.
+Use the verification ladder in `catalog.md` (next to this file, section "6. Verification") to pick tools. Every bar gets the "Always" items; each later stage applies from the bar shown.
 
 **Always**
 - All `## Verification` commands pass on the exact commit going out.
-- No secrets in the repo or the client bundle (`.env` files ignored, keys only in the host's settings). Search the diff and the build output.
+- No secrets in the repo or the client bundle. Check that no `.env` file is tracked (`git ls-files | grep -E '(^|/)\.env'`), run `gitleaks detect` or `trufflehog git file://.` if either is installed (ask before installing), and search the build output for key-shaped strings (`sk_live`, `AKIA`, `ghp_`, `PRIVATE KEY`). Public env prefixes (`NEXT_PUBLIC_`, `VITE_`, `EXPO_PUBLIC_`) end up in the browser: none may hold a secret.
+- No known-vulnerable dependencies at high or critical severity (`npm audit --omit=dev`, `pip-audit`, `cargo audit` or the stack's equivalent). Upgrade or note why each remaining one is safe.
 - The main flow works in a production build, not only the dev server.
 - A way back: the previous version can be restored (host rollback, a git tag, or a flag switch), and the user knows how.
 
@@ -29,13 +30,15 @@ Use the verification ladder in `catalog.md` (next to this file, section 6). Ever
 - Accessibility and performance checks on the main pages (catalog: accessibility, web-quality-audit, core-web-vitals).
 - Error tracking is installed and a test error shows up.
 - A short README or about page explains what it is.
+- Page titles, descriptions and a social preview image, so shared links look right; a real 404 page; a favicon.
 
 **Production**
 - Security review of anything touching auth, uploads, payments or user data (security-review, semgrep).
 - Load test against staging for anything with real traffic (k6). Never load-test production or hosts the user doesn't own.
 - Staged rollout or a feature flag for risky changes, with a kill switch.
 - Monitoring and alerts for errors and the main flow, and someone who will see them.
-- Database migrations tested on a copy, with a rollback path.
+- Database migrations tested on a copy, with a rollback path, and a backup taken before they run.
+- If it collects personal data or payments: a privacy policy and terms the user has approved, and consent where the law requires it. Flag these for the user; don't write legal text as final.
 
 Show the checklist as a table: item, status (done, missing, not needed), and how it'll be checked. Mark which items need a skill the project lacks; offer `/shop refresh` to add them.
 

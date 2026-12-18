@@ -58,7 +58,31 @@ echo "Feature mode and launch"
 check "kickoff routes to feature mode" bash -c "grep -q 'feature-mode.md' '$REPO/skills/kickoff/SKILL.md' && test -s '$REPO/skills/kickoff/feature-mode.md' && test -s '$REPO/skills/kickoff/feature-brief-template.md'"
 check "launch never acts on production without a go-ahead" grep -q "Never deploy, push to production" "$REPO/skills/launch/SKILL.md"
 check "skill descriptions fit the 1024-character limit" bash -c "for f in '$REPO'/skills/*/SKILL.md; do d=\$(grep -m1 '^description: ' \"\$f\" | cut -c14-); [ \${#d} -le 1024 ] || exit 1; done"
-check "drift workflow cleans the dash marker" bash -c "printf '  \\342\\200\\223 a/b: https://github.com/a/b/compare/1...2\\n' | grep -E 'compare/' | sed -E 's/^ *(–|!) */- /' | grep -qx -- '- a/b: https://github.com/a/b/compare/1...2'"
+
+# Fake upstream: a skill repo with one pinned skill, then unrelated and related commits.
+UP="$(mktemp -d)"; mkdir -p "$UP/me/skills"
+( cd "$UP/me/skills" && git init -q && git config user.email t@t && git config user.name t \
+  && mkdir -p skills/tidy other && printf -- '---\nname: tidy\ndescription: x\n---\nbody\n' > skills/tidy/SKILL.md \
+  && echo a > other/README && git add -A && git commit -qm one )
+PIN="$(git -C "$UP/me/skills" rev-parse HEAD)"
+DL="$(mktemp -d)"; cp -R "$REPO/." "$DL/"; printf 'me/skills tidy %s\n' "$PIN" > "$DL/skills.lock"
+drift() { GROUNDWORK_GIT_BASE="$UP" "$DL/bootstrap.sh" --diff-lock 2>&1 | sed 's/\x1b\[[0-9;]*m//g'; }
+check "drift: pinned commit reads as up to date" bash -c "$(declare -f drift); UP='$UP' DL='$DL'; drift | grep -q 'tidy: up to date'"
+( cd "$UP/me/skills" && echo b >> other/README && git commit -qam unrelated )
+check "drift: unrelated upstream commits don't count" bash -c "$(declare -f drift); UP='$UP' DL='$DL'; drift | grep -q 'tidy: unchanged'"
+( cd "$UP/me/skills" && echo more >> skills/tidy/SKILL.md && git commit -qam related )
+check "drift: a change to the skill's folder is reported" bash -c "$(declare -f drift); UP='$UP' DL='$DL'; drift | grep -q 'tidy: 1 file(s) changed in skills/tidy'"
+( cd "$UP/me/skills" && git mv skills/tidy skills/neat && git commit -qm move )
+check "drift: a skill found by its name after a move is reported" bash -c "$(declare -f drift); UP='$UP' DL='$DL'; drift | grep -q 'tidy: .*changed in skills/neat'"
+check "drift: an unreachable repo is a warning, not a crash" bash -c "GROUNDWORK_GIT_BASE=/nonexistent '$DL/bootstrap.sh' --diff-lock 2>&1 | grep -q \"couldn't reach\""
+check "README team settings block is valid JSON naming the marketplace" node -e "
+const t=require('fs').readFileSync('$REPO/README.md','utf8');
+const m=t.split('#### For a team')[1].match(/\\\`\\\`\\\`json\\n([\\s\\S]*?)\\\`\\\`\\\`/);
+const j=JSON.parse(m[1]); const mk=require('$REPO/.claude-plugin/marketplace.json');
+if(!j.extraKnownMarketplaces[mk.name]||j.extraKnownMarketplaces[mk.name].source.repo!=='Perc1k/GroundWork'||!j.enabledPlugins['groundwork@'+mk.name]) process.exit(1)"
+check "docs name the path bootstrap links newproject into" bash -c "! grep -rn '\\.local/scripts' '$REPO/README.md' '$REPO/SECURITY.md' '$REPO/AGENTS.md'"
+check "README lists every GroundWork skill bootstrap links" bash -c "for d in '$REPO'/skills/*/; do n=\$(basename \"\$d\"); grep -q \"\\\`\$n\\\`\" '$REPO/README.md' || exit 1; done"
+check "drift workflow matches the check's wording" bash -c "grep -q 'changed in|removed or moved' '$REPO/.github/workflows/pin-drift.yml'"
 
 echo "Lockfile"
 check "skills.lock entries all have 40-char commit SHAs" bash -c "grep -vE '^\s*(#|$)' '$REPO/skills.lock' | awk '{print \$NF}' | grep -vqE '^[0-9a-f]{40}$' && exit 1 || exit 0"

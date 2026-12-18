@@ -2,6 +2,21 @@
 
 All notable changes. Versions follow [semver](https://semver.org): a new major version means setup changes in a way you have to act on.
 
+## [0.5.0] - 2026-12-18
+
+### Changed
+- `--diff-lock` and the weekly drift check now compare each pinned skill's own folder, not the whole repo. Unrelated upstream commits read as "unchanged" instead of opening an issue, a skill that moved is found by name, and the issue closes itself when nothing needs review. (The first run flagged two repos whose pinned skills hadn't changed.)
+- `/launch` adds concrete secret checks (tracked `.env`, gitleaks or trufflehog, public env prefixes), a dependency vulnerability check, link previews and a 404 page for portfolio pieces, backups before migrations, and a flag for privacy and terms when collecting personal data or payments.
+- Feature mode extends an overlapping feature brief instead of starting a rival, and marks the brief shipped when done.
+
+### Added
+- "For a team" in the README: the `.claude/settings.json` a repo needs so teammates get the marketplace and plugin, tested against Claude Code. `/retrofit` offers to add it on shared repos.
+
+### Fixed
+- Team installs: `--scope project` alone doesn't give teammates the marketplace; the README said it did.
+- The one-step `--marketplace` install needs Claude Code 2.1.292, not 2.1.275.
+- `SECURITY.md` named the wrong folder for `newproject`.
+
 ## [0.4.0] - 2026-12-18
 
 ### Added

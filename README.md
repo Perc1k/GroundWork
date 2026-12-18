@@ -21,7 +21,7 @@ Then open an empty folder and type `/groundwork:kickoff`. For an existing projec
 | Install for | Command |
 |---|---|
 | You, in every project | `claude plugin install groundwork@perc1k` (the default) |
-| Everyone who opens one repo | `claude plugin install groundwork@perc1k --scope project`, then commit `.claude/settings.json` |
+| Everyone who opens one repo | See [For a team](#for-a-team) |
 | Just you, in one repo | `claude plugin install groundwork@perc1k --scope local` |
 
 ## Why it's different
@@ -47,7 +47,7 @@ Later on:
 Works in the terminal and the VS Code extension, on macOS and Linux.
 
 ## Contents
-[Quick start](#quick-start) · [What setup changes](#what-setup-changes) · [Using it](#using-it) · [The catalog](#the-catalog) · [Personalize](#personalize) · [Work laptops](#work-laptops) · [Updating](#updating) · [Saving tokens](#saving-tokens) · [Credits](#credits)
+[Quick start](#quick-start) · [For a team](#for-a-team) · [What setup changes](#what-setup-changes) · [Using it](#using-it) · [The catalog](#the-catalog) · [Personalize](#personalize) · [Work laptops](#work-laptops) · [Updating](#updating) · [Saving tokens](#saving-tokens) · [Credits](#credits)
 
 ## Quick start
 
@@ -60,9 +60,30 @@ There are two ways in. Pick one.
 /plugin install groundwork@perc1k
 ```
 
-Or, on Claude Code 2.1.275 and later, in one step: `/plugin install groundwork --marketplace Perc1k/GroundWork`. Agents that read this repo will offer these options too (see `AGENTS.md`).
+Or, on Claude Code 2.1.292 and later, in one step: `/plugin install groundwork --marketplace Perc1k/GroundWork`. Agents that read this repo will offer these options too (see `AGENTS.md`).
 
-You get `/groundwork:kickoff`, `/groundwork:retrofit`, `/groundwork:shop`, `/groundwork:launch` and the `craft` quality bar. Add `--scope project` to install it for everyone who opens a repo. Namespacing means they never override a team's own skills of the same name. Plugins can't install global rules, third-party skills or hooks, so for those, also clone the repo and run `./bootstrap.sh --plugin` with any extras below.
+You get `/groundwork:kickoff`, `/groundwork:retrofit`, `/groundwork:shop`, `/groundwork:launch` and the `craft` quality bar. Namespacing means they never override a team's own skills of the same name. Plugins can't install global rules, third-party skills or hooks, so for those, also clone the repo and run `./bootstrap.sh --plugin` with any extras below.
+
+#### For a team
+
+To give everyone who works in a repo the same commands, commit this as `.claude/settings.json` (or merge it into yours):
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "perc1k": { "source": { "source": "github", "repo": "Perc1k/GroundWork" } }
+  },
+  "enabledPlugins": { "groundwork@perc1k": true }
+}
+```
+
+When a teammate opens the repo in Claude Code and trusts the folder, Claude Code adds the marketplace for them. Each person then installs once per clone, from the repo folder:
+
+```bash
+claude plugin install groundwork@perc1k --scope project
+```
+
+`claude plugin install groundwork@perc1k --scope project` writes the `enabledPlugins` part for you, but not the marketplace, so add that by hand. Running `/groundwork:retrofit` on a shared repo offers to do both.
 
 **B. Clone and bootstrap (everything, short command names).** Needs git and Node.js (for `--core` and `--hook`). Setup runs in a terminal; VS Code's built-in terminal works (`` Ctrl+` ``).
 
@@ -81,7 +102,7 @@ Keep the cloned folder where it is: your skills and the hook run from it. Run `.
 
 | Flag | Changes | Undo |
 |---|---|---|
-| *(none)* | Symlinks `kickoff`, `retrofit`, `shop`, `craft` into `~/.claude/skills/`. Adds a block between `<!-- groundwork:start -->` and `<!-- groundwork:end -->` to `~/.claude/CLAUDE.md`. Links `newproject` into `~/.local/bin/`. | `./bootstrap.sh --uninstall` |
+| *(none)* | Symlinks `kickoff`, `retrofit`, `shop`, `launch`, `craft` into `~/.claude/skills/`. Adds a block between `<!-- groundwork:start -->` and `<!-- groundwork:end -->` to `~/.claude/CLAUDE.md`. Links `newproject` into `~/.local/bin/`. | `./bootstrap.sh --uninstall` |
 | `--core` | Installs the skills in `skills.lock` into `~/.claude/skills/`, each at its pinned commit. Shows the installer's warnings. | `--uninstall` prints the removal command |
 | `--impeccable` | With `--core`: Impeccable instead of frontend-design (read its flags in the catalog first) | as above |
 | `--hook` | Adds one `SessionStart` entry to `~/.claude/settings.json` and a link in `~/.claude/hooks/` | `--uninstall` |
