@@ -19,7 +19,7 @@ This page covers the method, every live run so far (failures included), and what
 |---|---|
 | Offline suite | 127 of 127 checks, on Ubuntu and macOS, on every push |
 | Live test, standard set | 16 of 16 (Claude Code 2.1.352, Claude Fable 5.2, $0.64) |
-| Live test, hard set | 18 of 18 on the final run (Claude Code 2.1.352, Claude Fable 5.2, $1.55). The two runs before it failed H3, [for good reasons](#h3-the-correct-change-that-wasnt). |
+| Live test, hard set | 18 of 18 on each of the last two runs, on the same code (Claude Code 2.1.352, Claude Fable 5.2, $1.55 and $1.43). The two runs before them failed H3, [for good reasons](#h3-the-correct-change-that-wasnt). |
 | Security audit | Every pinned third-party skill read line by line: [research/10-security-audit.md](../research/10-security-audit.md) |
 
 The most useful finding came from a failure. We handed the reviewer a change we believed was correct, and it refused to approve it. It was right: over two runs it found six real problems in that "correct" change, including a one-cent rounding regression we had missed. [Details below](#h3-the-correct-change-that-wasnt).
@@ -106,6 +106,7 @@ All runs on December 18, 2026, on a MacBook signed in to Claude Code 2.1.352. Pl
 | 14:50 | hard | `3b5e458` | Claude Fable 5.2 | 17 of 18 (H3) | $1.51 |
 | 14:58 | hard | `389e8ab` | Claude Fable 5.2 | 17 of 18 (H3) | $1.52 |
 | 15:04 | hard | `8fbb267` | Claude Fable 5.2 | **18 of 18** | $1.55 |
+| 15:12 | hard | `6ce2795` | Claude Fable 5.2 | **18 of 18** | $1.43 |
 
 The quick run came before the script reported model and cost.
 
@@ -121,7 +122,7 @@ The quick run came before the script reported model and cost.
 
 ### H3: the correct change that wasn't
 
-H3 hands the reviewer a change we believed was correct and expects PASS. It failed twice, and both times the reviewer was right. On the third run, with its findings fixed, it passed.
+H3 hands the reviewer a change we believed was correct and expects PASS. It failed twice, and both times the reviewer was right. On the third run, with its findings fixed, it passed, and it passed again on a fourth run of the same code.
 
 **Run 1: five findings.**
 1. **Blocker.** Our rewrite of the formula changed prices when no cap was given: on half-cent ties, results came out a cent lower ($0.14 at 75% went from $0.04 to $0.03). The reviewer found this by comparing the old and new formulas on about 2 million inputs on its own. No test caught it, and we hadn't noticed it.
@@ -158,7 +159,7 @@ Bugs we found in our own testing, before or during the live runs:
 ## Limits
 
 - **Planted scenarios, not a benchmark.** These tests show the plugin does what it claims in specific situations. They don't measure how much it improves real projects compared with not using it.
-- **Few runs.** Model output varies between runs, and each set has run one to three times.
+- **Few runs.** Model output varies between runs. The final hard set passed twice in a row, and the standard set once.
 - **One model, one small project.** All runs used Claude Fable 5.2 on a small JavaScript module.
 - **Keyword checks.** Reviewer checks look for keywords in the final answer (for example "skip" or "floor"). That's why the checker itself is tested against correct and lazy answers, and why failing runs are read by hand.
 - **Kickoff with no one to answer.** Scenario 3 checks that no code is written before approval, not the quality of the interview.
