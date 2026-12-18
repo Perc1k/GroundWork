@@ -31,7 +31,7 @@ cd ~/Developer/GroundWork
 ./bootstrap.sh                 # GroundWork's own skills, rules and newproject. No network.
 ./bootstrap.sh --core          # optional: up to 15 vetted third-party skills, pinned to reviewed commits
 ./bootstrap.sh --hook          # optional: offer /kickoff automatically in new folders
-./bootstrap.sh --fast-explore  # optional: run Claude Code's codebase searches on Haiku (cheaper, faster)
+./bootstrap.sh --fast-explore  # opt-in: run Claude Code's codebase searches on Haiku (cheaper, less proven)
 ```
 
 Keep the cloned folder where it is: your skills and the hook run from it. Run `./tests/run.sh` any time to check your setup logic (offline, uses throwaway folders).
@@ -44,8 +44,8 @@ Keep the cloned folder where it is: your skills and the hook run from it. Run `.
 | `--core` | Installs the skills in `skills.lock` into `~/.claude/skills/`, each at its pinned commit. Shows the installer's warnings. | `--uninstall` prints the removal command |
 | `--impeccable` | With `--core`: Impeccable instead of frontend-design (read its flags in the catalog first) | as above |
 | `--hook` | Adds one `SessionStart` entry to `~/.claude/settings.json` and a link in `~/.claude/hooks/` | `--uninstall` |
-| `--fast-explore` | Links an `Explore` subagent into `~/.claude/agents/` that replaces Claude Code's built-in one and runs on Haiku. Leaves any Explore agent you already have alone. | `--uninstall` |
-| `--all` | `--core`, `--hook` and `--fast-explore` | `--uninstall` |
+| `--fast-explore` (opt-in) | Links an `Explore` subagent into `~/.claude/agents/` that replaces Claude Code's built-in one and runs on Haiku. Leaves any Explore agent you already have alone. | `--uninstall` |
+| `--all` | `--core` and `--hook`. Not `--fast-explore`. | `--uninstall` |
 
 Before the first change to any file, the original is saved as `*.pre-groundwork`. Re-running is safe. `SECURITY.md` lists every network call.
 
@@ -83,6 +83,8 @@ With `--core`, you also get slash commands from Lauren Tan's pstack: `/reframe` 
 
 An independent review of this repo by six reviewers is in [`research/reviews/`](research/reviews/).
 
+> **How this was made.** The research reports, reviews and much of the code were produced with AI agents (Claude), working to a written bar and checked by the maintainer. Each report says what was read and how. Install counts, stars and benchmark numbers come from public registries and the tools' own published results, as cited in each report; they weren't independently re-measured unless a report says so. See [`research/README.md`](research/README.md).
+
 ## Personalize
 
 Shared defaults live in the repo. Your own settings live in two git-ignored files, so updates never conflict:
@@ -114,7 +116,7 @@ Most of an agent's cost is the conversation being re-read every turn, so the sav
 
 - **Fewer turns:** a clear brief with "done when" checks, pre-approved safe commands, format-on-edit, and a saved verification harness instead of re-deriving checks.
 - **Smaller context:** short `CLAUDE.md` files, path-scoped rules, at most 8 project skills, and `/clear` between unrelated tasks.
-- **Cheaper search:** `--fast-explore` runs codebase searches on Haiku (Anthropic's own suggestion for simple subagent work). LSP plugins and `ast-grep-outline` let Claude jump to code instead of reading whole files.
+- **Cheaper search:** `--fast-explore` (opt-in) runs codebase searches on Haiku, following Anthropic's suggestion for simple subagent work. It isn't measured here yet; if searches start missing things, remove it with `--uninstall` and set up again without it. LSP plugins and `ast-grep-outline` let Claude jump to code instead of reading whole files.
 - **Lean mode** (below).
 
 ### Lean mode

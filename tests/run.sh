@@ -67,6 +67,7 @@ check "re-run keeps one block" test "$(count '<!-- groundwork:start -->' "$H/.cl
 check "re-run keeps one hook entry" test "$(grep -c 'groundwork-session-start.sh' "$H/.claude/settings.json")" = 1
 check "pre-groundwork backup still the original" bash -c "! grep -q groundwork '$H/.claude/CLAUDE.md.pre-groundwork'"
 check "--impeccable without --core is refused" bash -c "! HOME='$H' '$REPO/bootstrap.sh' --impeccable"
+check "--all leaves --fast-explore opt-in" bash -c "grep -E '^ *--all\\)' '$REPO/bootstrap.sh' | grep -vq want_agents"
 check "unknown flag is refused" bash -c "! HOME='$H' '$REPO/bootstrap.sh' --nope"
 
 echo "CLAUDE.md marker safety"

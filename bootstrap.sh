@@ -5,8 +5,8 @@
 #   ./bootstrap.sh --core        also install the pinned third-party core skills (skills.lock)
 #   ./bootstrap.sh --impeccable  with --core: Impeccable instead of frontend-design
 #   ./bootstrap.sh --hook        also add the session-start hook to ~/.claude/settings.json
-#   ./bootstrap.sh --fast-explore  run Claude Code's codebase searches (the Explore subagent) on Haiku
-#   ./bootstrap.sh --all         --core, --hook and --fast-explore
+#   ./bootstrap.sh --fast-explore  opt-in: run Claude Code's codebase searches (the Explore subagent) on Haiku
+#   ./bootstrap.sh --all         --core and --hook (not --fast-explore)
 #   ./bootstrap.sh --diff-lock   show what changed upstream since each pinned skill (changes nothing)
 #   ./bootstrap.sh --uninstall   remove everything GroundWork added
 
@@ -29,7 +29,7 @@ for arg in "$@"; do
     --hook) want_hook=true ;;
     --impeccable) want_impeccable=true ;;
     --fast-explore) want_agents=true ;;
-    --all) want_core=true; want_hook=true; want_agents=true ;;
+    --all) want_core=true; want_hook=true ;;
     --diff-lock) mode='diff' ;;
     --uninstall) mode=uninstall ;;
     -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
