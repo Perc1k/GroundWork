@@ -2,6 +2,13 @@
 
 All notable changes. Versions follow [semver](https://semver.org): a new major version means setup changes in a way you have to act on.
 
+## [0.5.2] - 2026-12-18
+
+### Changed
+- Existing projects keep their choices. `/retrofit` now asks first how much to do: Light setup (guidance and a proof loop only, the default), Fill gaps, or Evaluate and recommend. Only the last suggests changing anything, as options with tradeoffs and "keep what you have" always offered.
+- `/shop` shops around a project's existing stack and skills; `/shop refresh` asks before evaluating what's installed and never removes a skill without a yes for it.
+- Feature mode builds with what the project already uses and asks before adding a new library.
+
 ## [0.5.1] - 2026-12-18
 
 ### Added

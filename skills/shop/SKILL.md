@@ -21,6 +21,8 @@ Sort needs into the catalog's buckets: code craft, architecture and backend, map
 
 Skills already available (your available-skills list, plus `.claude/skills/`) don't get reinstalled. Global ones load everywhere. Note which needs they already cover.
 
+In an existing project, its stack and the skills it already uses are the user's choices: shop around them. A need they already cover is covered, even if the catalog prefers something else. Suggest replacing or removing anything only when the user asked for an evaluation (retrofit's "Evaluate and recommend", or they ask directly), and then as options with tradeoffs, "keep what you have" among them.
+
 ## 3. Shop the aisles, in order
 
 1. **The catalog**, `catalog.md` next to this file, by bucket. Respect each entry's flags, dependencies and the "pick one per job" rules. For evidence and rejected alternatives, read the matching report in `research/` (next to this file).
@@ -59,4 +61,4 @@ Never install globally from this skill. The global set belongs to the user's Gro
 
 ## /shop refresh
 
-For a project that already shopped: compare its installed skills against the current catalog and stack. Propose only changes: new entries that fit, better replacements, skills no longer needed (`npx -y skills@1.11.0 remove <name>`), and pins with upstream changes worth reviewing. Same approval rule.
+For a project that already shopped: compare its installed skills against the current catalog and stack. By default, propose only additions for new needs and pins with upstream changes worth reviewing. First ask whether they also want an evaluation of what's installed. Only if they say yes, add possible replacements and skills that look unused, each as an option with tradeoffs and "keep it" as a choice. Never remove a skill (`npx -y skills@1.11.0 remove <name> --no-telemetry`) without an explicit yes for that skill. Same approval rule.

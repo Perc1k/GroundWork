@@ -7,6 +7,8 @@ description: Sets up an existing, already-underway codebase for Claude Code with
 
 Kickoff is for blank folders. Retrofit is for the project already in flight: learn it from the code, ask almost nothing, and leave it better set up than you found it.
 
+**The project's choices win.** Its stack, libraries, structure, conventions, tools and existing skills were picked by people who know things you don't. Never change, replace or remove any of them on your own judgment. Evaluate them only if the user asks, and then only recommend: they decide.
+
 ## 1. Read the project, not the user
 
 Gather everything in one pass, narrowly:
@@ -20,13 +22,17 @@ Gather everything in one pass, narrowly:
 
 Summarize in 5 to 8 lines: what this is, the stack, what's in motion, what's solid, and the gaps (for example "no tests on pricing logic", "CLAUDE.md lists commands that no longer exist").
 
-## 2. Ask at most three questions
+## 2. Ask at most four questions
 
 With the `AskUserQuestion` tool, each with options and a recommendation:
 
-1. "What's bugging you most right now?" Options drawn from the gaps you found.
-2. "Is this repo shared with a team?" If yes: changes go to the team (commit `CLAUDE.md` and `.claude/skills/`) or stay personal (`CLAUDE.local.md` and personal skills, uncommitted)?
-3. Only if it changes the plan: "What's next on the roadmap?"
+1. "How much should GroundWork do here?"
+   - **Light setup** (recommended unless they asked for more): agent guidance and a proof loop. Nothing about the stack or existing skills is touched.
+   - **Fill gaps**: light setup, plus skills for needs nothing in the project covers yet.
+   - **Evaluate and recommend**: also review the stack, tooling and installed skills against the catalog and suggest options. Nothing changes until they pick.
+2. "What's bugging you most right now?" Options drawn from the gaps you found.
+3. "Is this repo shared with a team?" If yes: changes go to the team (commit `CLAUDE.md` and `.claude/skills/`) or stay personal (`CLAUDE.local.md` and personal skills, uncommitted)?
+4. Only if it changes the plan: "What's next on the roadmap?"
 
 Skip any the user already answered.
 
@@ -45,10 +51,15 @@ Don't write `PROJECT_BRIEF.md` unless the user wants one. If they do, fill it fr
 
 If the project can't prove it works with one command, propose the smallest fix: a test or typecheck script, or `/create-verification-skill` if installed (slash-only: ask the user to type it). Use the verification depths in `catalog.md` to size it. Propose, then wait.
 
-## 5. Shop
+## 5. Shop (only if they chose Fill gaps or Evaluate)
 
-Run the `shop` skill. With no brief, your summary and the user's answers are the shopping list; weight the gaps most heavily.
+Light setup skips this step; mention once that `/shop` is there if they want it later.
+
+Run the `shop` skill. With no brief, your summary and the user's answers are the shopping list; weight the gaps most heavily. Tell it which mode they chose:
+
+- **Fill gaps:** shop only for needs nothing in the project covers. Their stack and installed skills are fixed; pick skills that fit them.
+- **Evaluate and recommend:** for each place where something in the catalog might serve them better, show it as options with the tradeoffs: what they'd gain, what switching costs (rewrites, retraining, churn), and the risk. "Keep what you have" is always one of the options, first when switching would cost more than it gives. Recommend one, then wait. Change nothing they didn't pick.
 
 ## Finish
 
-Report what changed (guidance file edits, skills installed, where) and the single most valuable next step.
+Report what changed (guidance file edits, skills installed, where), what you deliberately left alone, and the single most valuable next step.

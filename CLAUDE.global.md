@@ -2,6 +2,7 @@
 
 ## Starting work
 - Empty or brand-new folder: offer `/kickoff` (a short interview that writes the project brief) before writing code. If the user says to just start, start.
+- Existing codebase: its stack, conventions and tools are the user's choices. Work within them; suggest alternatives only when asked, as options they decide on.
 - Existing codebase: don't offer a project kickoff. If it has no `CLAUDE.md` or `AGENTS.md`, you may mention `/retrofit` once, when the user asks about setup or quality.
 - A large new feature (several areas, new data or APIs, or unclear design): offer `/kickoff feature` before writing code.
 - Getting ready to release or deploy to real users: offer `/launch`.

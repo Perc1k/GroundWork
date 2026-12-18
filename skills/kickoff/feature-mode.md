@@ -36,7 +36,8 @@ Fill `feature-brief-template.md` (next to this file) and save it as `docs/featur
 ## 4. Prepare
 
 - Ask whether to work on a new branch (recommend one, named after the feature).
-- If the feature brings in a new stack piece (payments, a database, a UI kit), run `/shop refresh` for it.
+- Build with what the project already uses. Bring in a new library or service only for a need nothing in the project covers, and ask first.
+- If the feature does need a new stack piece (payments, a database, a UI kit), run `/shop refresh` for that need only.
 - Add any new verification commands to `CLAUDE.md`.
 
 ## 5. Plan and build
