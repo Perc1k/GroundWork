@@ -152,6 +152,27 @@ link_skills() {
   done
 }
 
+# GroundWork's own subagents (agents/*.md): linked by default, skipped when the plugin provides them.
+link_own_agents() {
+  mkdir -p "$AGENTS_DIR"
+  local agent dest
+  for agent in "$REPO"/agents/*.md; do
+    [ -f "$agent" ] || continue
+    dest="$AGENTS_DIR/$(basename "$agent")"
+    if [ -e "$dest" ] && ! links_into_repo "$dest"; then
+      skip "$(basename "$agent" .md): you already have your own, left alone"; continue
+    fi
+    ln -sfn "$agent" "$dest"; ok "$(basename "$agent" .md) subagent"
+  done
+}
+unlink_own_agents() {
+  local agent dest
+  for agent in "$REPO"/agents/*.md; do
+    dest="$AGENTS_DIR/$(basename "$agent")"
+    if links_into_repo "$dest"; then rm -f "$dest"; ok "removed linked copy of the $(basename "$agent" .md) subagent (the plugin provides it)"; fi
+  done
+}
+
 link_agents() {
   mkdir -p "$AGENTS_DIR"
   local agent dest
@@ -290,10 +311,12 @@ if $want_plugin; then
   for dest in "$SKILLS_DIR"/*; do
     if links_into_repo "$dest"; then rm -f "$dest"; ok "removed linked copy of $(basename "$dest") (the plugin provides it)"; fi
   done
-  ok "use /groundwork:kickoff, /groundwork:retrofit, /groundwork:shop, /groundwork:launch"
+  unlink_own_agents
+  ok "use /groundwork:kickoff, /groundwork:retrofit, /groundwork:shop, /groundwork:launch, /groundwork:checkup"
 else
   say "1. GroundWork skills → $SKILLS_DIR"
   link_skills
+  link_own_agents
 fi
 
 say "2. Global instructions → $CLAUDE_DIR/CLAUDE.md"

@@ -46,8 +46,26 @@ Write code a senior engineer would be glad to inherit: small, obvious, verified.
 
 ## Polish pass (before saying "done")
 
-1. Review the diff (`git diff`) as a reviewer would. Cut what the task didn't need.
+1. Read your own diff (`git diff`). Cut what the task didn't need.
 2. Check each name against what the thing does now.
 3. Remove slop from the list above.
 4. Run the `## Verification` commands from `CLAUDE.md`, cheapest first, and read the output (`verification-before-completion` if installed).
-5. Report what changed, how it was verified with the actual result, and anything left undone. Never claim success you didn't observe.
+5. **Independent review** (below), for anything beyond a trivial edit.
+6. Report what changed, how it was verified with the actual result, what the reviewer found and what you did about it, and anything left undone. Never claim success you didn't observe.
+
+## Independent review
+
+You wrote the code, so you're the worst judge of it: it's easy to explain a problem away. A separate reviewer that never saw your reasoning catches what you'd rationalize.
+
+**When:** any feature, any bug fix, any change touching more than a couple of files, anything going to users, or whenever the user asks. Skip it only for trivial edits (a typo, a one-line config value).
+
+**How:**
+1. Know your base: the commit you started from (`git rev-parse HEAD` before your first edit; if you didn't note it, `git merge-base HEAD main`).
+2. Start the reviewer subagent: `groundwork:reviewer` with the GroundWork plugin, `reviewer` otherwise. If neither exists, use a general-purpose subagent and tell it to review read-only, re-run the checks itself, and return a verdict with findings.
+3. Give it **only**: the task in the user's words; paths to the brief, feature brief or acceptance checks; the base commit; the verification commands. **Don't** include your summary, your reasoning, or why you think it's fine. That's exactly what it must not inherit.
+
+**Its findings:**
+- Fix every **blocker** and **should-fix**. If you disagree with one, you may not dismiss it yourself: tell the user the finding word for word, then your reason, and let them decide.
+- Fix nits when cheap; list the rest.
+- After fixing, run one fresh review with the same inputs. If blockers remain after two rounds, stop and hand the open findings to the user.
+- Never weaken a test, check or requirement to satisfy a finding.

@@ -2,6 +2,14 @@
 
 All notable changes. Versions follow [semver](https://semver.org): a new major version means setup changes in a way you have to act on.
 
+## [0.7.0] - 2026-12-18
+
+### Added
+- **Independent reviewer** (`agents/reviewer.md`, `groundwork:reviewer` with the plugin): a read-only subagent that reviews a finished change against what was asked. It gets the task, the brief or acceptance checks, the base commit and the verification commands, never the implementer's reasoning. It re-runs the checks itself and looks for checks weakened to pass (edited expectations, skipped tests, `@ts-ignore`, `--no-verify`, swallowed errors), then returns a verdict with blocker, should-fix and nit findings.
+- `craft`'s polish pass ends with that review for anything beyond a trivial edit. Every blocker and should-fix is fixed, or brought to the user word for word: the implementer can't dismiss a finding alone. At most two rounds, then open findings go to the user.
+- Feature mode reviews before marking a feature shipped; `/launch` requires a clean review since the last release.
+- Bootstrap links the reviewer into `~/.claude/agents/` (leaving an existing one alone); plugin mode leaves it to the plugin.
+
 ## [0.6.1] - 2026-12-18
 
 ### Added

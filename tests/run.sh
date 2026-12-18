@@ -51,7 +51,7 @@ check "plugin version matches the latest CHANGELOG entry" bash -c "v=\$(node -p 
 check "AGENTS.md install commands match the marketplace" bash -c "m=\$(node -p 'require(\"$REPO/.claude-plugin/marketplace.json\").name'); grep -q \"claude plugin install groundwork@\$m\" '$REPO/AGENTS.md' && grep -q 'marketplace add Perc1k/GroundWork' '$REPO/AGENTS.md'"
 check "README hero graphics and plugin icon exist" bash -c "test -s '$REPO/assets/hero-light.svg' && test -s '$REPO/assets/hero-dark.svg' && test -s '$REPO/.claude-plugin/icon.png' && grep -q 'assets/hero-dark.svg' '$REPO/README.md'"
 check "no bin/ folder (it would put files on Claude's PATH and block claude.ai installs)" test ! -e "$REPO/bin"
-check "no agents/ folder at the root (Explore stays opt-in)" test ! -e "$REPO/agents"
+check "plugin agents/ holds only the reviewer (Explore stays opt-in)" bash -c "[ \"\$(ls '$REPO/agents')\" = reviewer.md ]"
 check "claude plugin validate passes (if the CLI is installed)" bash -c "! command -v claude >/dev/null || (cd /tmp && claude plugin validate '$REPO' 2>&1 | grep -q 'Validation passed')"
 
 echo "Context layer"
@@ -97,6 +97,18 @@ check "a snoozed suggestion records a date 30 days out" bash -c "GROUNDWORK_LEAR
 check "opting out deletes recorded events" bash -c "GROUNDWORK_LEARN_HOME='$LH' '$LS' optout >/dev/null && [ ! -e '$LH/events' ] && GROUNDWORK_LEARN_HOME='$LH' '$LS' status | grep -qx off"
 check "plugin hooks.json is valid and points at the learner" node -e "const h=require('$REPO/hooks/hooks.json').hooks; const n=Object.values(h).flat().flatMap(g=>g.hooks).filter(x=>x.command.endsWith('/skills/checkup/learn.sh')).length; if(n!==6) process.exit(1)"
 check "checkup is slash-only" grep -q '^disable-model-invocation: true' "$REPO/skills/checkup/SKILL.md"
+
+echo "Independent reviewer"
+RV="$REPO/agents/reviewer.md"
+check "reviewer is read-only (no Edit or Write tools)" bash -c "grep -q '^name: reviewer' '$RV' && grep -q '^tools: ' '$RV' && ! grep -E '^tools: ' '$RV' | grep -qE 'Edit|Write'"
+check "reviewer looks for weakened checks and returns a verdict" bash -c "grep -q '@ts-ignore' '$RV' && grep -q -- '--no-verify' '$RV' && grep -q 'Verdict: PASS | CHANGES REQUESTED' '$RV' && grep -q 'ignore it' '$RV'"
+check "craft requires review and forbids dismissing findings alone" bash -c "grep -q '## Independent review' '$REPO/skills/craft/SKILL.md' && grep -q 'may not dismiss it yourself' '$REPO/skills/craft/SKILL.md' && grep -q \"Don't\\*\\* include your summary\" '$REPO/skills/craft/SKILL.md'"
+check "feature mode and launch run the independent review" bash -c "grep -q 'independent review' '$REPO/skills/kickoff/feature-mode.md' && grep -q 'independent review' '$REPO/skills/launch/SKILL.md'"
+HR="$(mktemp -d)"; mkdir -p "$HR/.claude"
+check "bootstrap links the reviewer subagent" bash -c "HOME='$HR' '$REPO/bootstrap.sh' >/dev/null 2>&1; [ -L '$HR/.claude/agents/reviewer.md' ]"
+check "plugin mode leaves the reviewer to the plugin" bash -c "HOME='$HR' '$REPO/bootstrap.sh' --plugin >/dev/null 2>&1; [ ! -e '$HR/.claude/agents/reviewer.md' ]"
+HR2="$(mktemp -d)"; mkdir -p "$HR2/.claude/agents"; echo mine > "$HR2/.claude/agents/reviewer.md"
+check "an existing reviewer agent is left alone" bash -c "HOME='$HR2' '$REPO/bootstrap.sh' >/dev/null 2>&1; grep -qx mine '$HR2/.claude/agents/reviewer.md'"
 
 echo "Feature mode and launch"
 check "kickoff routes to feature mode" bash -c "grep -q 'feature-mode.md' '$REPO/skills/kickoff/SKILL.md' && test -s '$REPO/skills/kickoff/feature-mode.md' && test -s '$REPO/skills/kickoff/feature-brief-template.md'"

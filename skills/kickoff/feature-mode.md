@@ -48,4 +48,4 @@ If the work spans sessions, keep the feature brief's **Progress** section curren
 
 ## Finish
 
-Set the feature brief's status to shipped with today's date. Run `context-check.sh` (next to this file); if the feature changed commands, conventions or gotchas, propose the `CLAUDE.md` or `.claude/rules/` update as a diff. Summarize what shipped against "done means", which checks ran and their results, and anything left in "Later". If the project is heading to users, suggest `/launch`.
+Before marking it shipped, run the independent review from the `craft` skill, with the commit the feature started from as the base and the feature brief as the acceptance checks. Then set the feature brief's status to shipped with today's date. Run `context-check.sh` (next to this file); if the feature changed commands, conventions or gotchas, propose the `CLAUDE.md` or `.claude/rules/` update as a diff. Summarize what shipped against "done means", which checks ran and their results, and anything left in "Later". If the project is heading to users, suggest `/launch`.

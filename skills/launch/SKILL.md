@@ -25,6 +25,7 @@ Use the verification ladder in `catalog.md` (next to this file, section "6. Veri
 - No known-vulnerable dependencies at high or critical severity (`npm audit --omit=dev`, `pip-audit`, `cargo audit` or the stack's equivalent). Upgrade or note why each remaining one is safe.
 - The main flow works in a production build, not only the dev server.
 - The agent's context is current: `context-check.sh` (next to this file) passes.
+- An independent review (the `craft` skill's, with the last release tag or first commit as the base) has no open blockers or should-fixes, or the user has accepted each one that remains.
 - A way back: the previous version can be restored (host rollback, a git tag, or a flag switch), and the user knows how.
 
 **Portfolio and up**

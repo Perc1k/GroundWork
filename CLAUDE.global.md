@@ -10,6 +10,7 @@
 - When GroundWork is installed as a plugin, its commands are `/groundwork:kickoff`, `/groundwork:retrofit`, `/groundwork:shop` and `/groundwork:launch`.
 
 ## Quality
+- Before calling non-trivial work done, get an independent review from the GroundWork reviewer subagent (see the `craft` skill). Never dismiss a finding on your own: fix it or bring it to the user.
 - When writing or changing code, follow the `craft` skill.
 - Never claim something works without running the proof (tests, typecheck, build) and showing the result.
 - Find the root cause before fixing a bug. No stacked guesses.

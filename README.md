@@ -63,7 +63,7 @@ There are two ways in. Pick one.
 
 Or, on Claude Code 2.1.292 and later, in one step: `/plugin install groundwork --marketplace Perc1k/GroundWork`. Agents that read this repo will offer these options too (see `AGENTS.md`).
 
-You get `/groundwork:kickoff`, `/groundwork:retrofit`, `/groundwork:shop`, `/groundwork:launch`, `/groundwork:checkup` and the `craft` quality bar. Namespacing means they never override a team's own skills of the same name. The plugin also ships the workflow learner's hooks, which do nothing until you turn learning on. Plugins can't install global rules, third-party skills or the new-folder nudge, so for those, also clone the repo and run `./bootstrap.sh --plugin` with any extras below.
+You get `/groundwork:kickoff`, `/groundwork:retrofit`, `/groundwork:shop`, `/groundwork:launch`, `/groundwork:checkup`, the `craft` quality bar and the `groundwork:reviewer` subagent. Namespacing means they never override a team's own skills of the same name. The plugin also ships the workflow learner's hooks, which do nothing until you turn learning on. Plugins can't install global rules, third-party skills or the new-folder nudge, so for those, also clone the repo and run `./bootstrap.sh --plugin` with any extras below.
 
 #### For a team
 
@@ -103,7 +103,7 @@ Keep the cloned folder where it is: your skills and the hook run from it. Run `.
 
 | Flag | Changes | Undo |
 |---|---|---|
-| *(none)* | Symlinks `kickoff`, `retrofit`, `shop`, `launch`, `checkup`, `craft` into `~/.claude/skills/`. Adds a block between `<!-- groundwork:start -->` and `<!-- groundwork:end -->` to `~/.claude/CLAUDE.md`. Links `newproject` into `~/.local/bin/`. | `./bootstrap.sh --uninstall` |
+| *(none)* | Symlinks `kickoff`, `retrofit`, `shop`, `launch`, `checkup`, `craft` into `~/.claude/skills/` and the `reviewer` subagent into `~/.claude/agents/` (an existing `reviewer.md` is left alone). Adds a block between `<!-- groundwork:start -->` and `<!-- groundwork:end -->` to `~/.claude/CLAUDE.md`. Links `newproject` into `~/.local/bin/`. | `./bootstrap.sh --uninstall` |
 | `--core` | Installs the skills in `skills.lock` into `~/.claude/skills/`, each at its pinned commit. Shows the installer's warnings. | `--uninstall` prints the removal command |
 | `--impeccable` | With `--core`: Impeccable instead of frontend-design (read its flags in the catalog first) | as above |
 | `--hook` | Adds the new-folder nudge (a `SessionStart` entry and a link in `~/.claude/hooks/`) and the workflow learner's hooks to `~/.claude/settings.json`. The learner does nothing until you opt in. With `--plugin`, only the nudge (the plugin brings the learner). | `--uninstall` |
@@ -126,6 +126,7 @@ Everything below works in the terminal and in the VS Code Claude panel. Both rea
 | `/shop` | Detects the stack and proposes up to 8 skills from the catalog, pinned to the commit it read, with every risk explained. Installs only after you say yes. `/shop refresh` shows what's changed. |
 | `/checkup` | Turns workflow learning on or off. Once on, reviews how you actually work and suggests at most three setup changes (turn off an unused skill, add one that fits a pattern, a habit), each with its evidence and how strong it is. You pick Try, Not now or Never. |
 | *(automatic)* | `craft`, the quality bar: match existing patterns, deep modules, honest names, a slop list, and a polish pass that runs the tests before "done". |
+| *(automatic)* | **Independent review.** Before non-trivial work is called done, a separate read-only reviewer subagent checks the diff against what you asked for. It never sees the implementer's reasoning, re-runs the checks itself, and looks for tests or checks weakened to pass. Every finding gets fixed or brought to you word for word: the agent can't dismiss one on its own. Also runs before a feature ships and in `/launch`. |
 
 `newproject <name>` creates `~/Developer/<name>`, runs `git init`, and opens Claude in `/kickoff`. Add `--code` to open VS Code instead, or `--github` to also create a private repo (needs `GITHUB_USER` in `config.local.sh`; it never pushes).
 
