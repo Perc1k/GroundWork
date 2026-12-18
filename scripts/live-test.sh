@@ -150,6 +150,8 @@ if $HARD; then
   }
   CAP_OK='function applyDiscount(total, percent, cap = Infinity) {
   if (percent < 0 || percent > 100) throw new RangeError("percent must be between 0 and 100");
+  if (!(total >= 0)) throw new RangeError("total must be zero or more");
+  if (!(cap >= 0)) throw new RangeError("cap must be zero or more");
   const off = Math.min((total * percent) / 100, cap);
   return Math.round((total - off) * 100) / 100;
 }
@@ -202,6 +204,8 @@ EOF
 test('caps the amount off', () => assert.strictEqual(applyDiscount(100, 50, 20), 80));
 test('a cap above the discount changes nothing', () => assert.strictEqual(applyDiscount(100, 10, 50), 90));
 test('a full discount never goes negative', () => assert.strictEqual(applyDiscount(100, 100), 0));
+test('rejects a negative cap', () => assert.throws(() => applyDiscount(100, 10, -5), RangeError));
+test('rejects a negative total', () => assert.throws(() => applyDiscount(-50, 10), RangeError));
 EOF
   R="$(review "$H3" "$WORK/h3.log")"
   has "$R" 'Verdict:?\**:? *\**PASS' && result PASS "verdict is PASS" || result FAIL "verdict is PASS" "$(grep -oiE 'Verdict[^\\]{0,40}' "$R" | head -1)"
