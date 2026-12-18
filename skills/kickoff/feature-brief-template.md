@@ -35,8 +35,15 @@
 - Existing checks that must pass: <from CLAUDE.md>
 - New tests: <unit, end-to-end, property, regression>
 
+## Acceptance
+<Each item flips to passing only after its check runs.>
+- [ ] <Observable outcome> (check: <command or manual step>)
+
 ## Tasks
 1. <Task> (done when…; verified by…; files: …)
+
+## Progress
+<For work across sessions: what's done, what's next, what a fresh session must know. Newest first.>
 
 ## Later
 - <Parked ideas that didn't make this feature>

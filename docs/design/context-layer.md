@@ -1,6 +1,6 @@
 # Design: the context layer
 
-**Status:** proposed, 2026-12-18 · **Evidence:** `research/11-context-native.md`, `research/12-context-external.md`
+**Status:** built, 2026-12-18 (v0.6.0) · **Evidence:** `research/11-context-native.md`, `research/12-context-external.md`
 
 ## The idea in one paragraph
 

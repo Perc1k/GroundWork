@@ -2,6 +2,22 @@
 
 All notable changes. Versions follow [semver](https://semver.org): a new major version means setup changes in a way you have to act on.
 
+## [0.6.0] - 2026-12-18
+
+### Added
+- **Context layer** (`skills/kickoff/context-layer.md`, design in `docs/design/context-layer.md`): what goes in the always-loaded `CLAUDE.md` (only what the code doesn't show, under 100 lines), path-scoped rules, docs pointed to by path, and session progress. Kickoff, retrofit and feature mode follow it.
+- **`context-check`**: reports stale paths, commands that no longer exist, and context over budget. Run by retrofit, at the end of feature mode and by `/launch`; also `scripts/context-check`.
+- **Workflow learner v0** (opt-in, design in `docs/design/workflow-learner.md`): a background hook records metadata only, on your machine, deleted after 30 days. `/checkup` turns it on or off and suggests at most three setup changes, each with its evidence and strength; Try, Not now or Never. A one-line reminder at most weekly, quiet after two ignores. Offered once at the end of kickoff and retrofit.
+- Research behind both: `research/11-context-native.md`, `12-context-external.md`, `13-workflow-learning.md`.
+
+### Changed
+- `CLAUDE.md` template: GroundWork-managed blocks (later runs only touch those), a Gotchas and a Docs section, "Compact instructions", and no folder-by-folder stack listing.
+- Retrofit never rewrites an existing `CLAUDE.md`; it proposes a diff and offers the LSP plugin.
+- Feature briefs gain Acceptance and Progress sections for work across sessions.
+- Context7 moves from recommended to optional (mixed results, a prompt-injection history); version-matched local docs come first.
+- `docs/MAP.md` is gone: repo overviews didn't help agents find files in paired tests.
+- `--hook` also registers the learner's hooks (inactive until opt-in), except with `--plugin`, where the plugin provides them.
+
 ## [0.5.3] - 2026-12-18
 
 ### Changed

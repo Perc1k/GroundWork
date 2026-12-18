@@ -1,0 +1,23 @@
+{
+  "description": "GroundWork workflow learner. Does nothing unless you turn it on with /groundwork:checkup. Records metadata only, on this machine.",
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/skills/checkup/learn.sh", "args": ["session-start"], "timeout": 5 } ] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/skills/checkup/learn.sh", "args": ["observe"], "async": true } ] }
+    ],
+    "UserPromptExpansion": [
+      { "hooks": [ { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/skills/checkup/learn.sh", "args": ["observe"], "async": true } ] }
+    ],
+    "PostToolUse": [
+      { "hooks": [ { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/skills/checkup/learn.sh", "args": ["observe"], "async": true } ] }
+    ],
+    "PostToolUseFailure": [
+      { "hooks": [ { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/skills/checkup/learn.sh", "args": ["observe"], "async": true } ] }
+    ],
+    "SessionEnd": [
+      { "hooks": [ { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/skills/checkup/learn.sh", "args": ["observe"], "async": true } ] }
+    ]
+  }
+}

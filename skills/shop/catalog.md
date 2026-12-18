@@ -55,7 +55,7 @@ Pick by the project's language. These give `craft` concrete per-stack rules.
 
 | Any | source-driven-development | addyosmani/agent-skills | Framework-heavy code where training data is likely stale | Reads versions from lockfiles, fetches the official docs page for that version, cites it, and flags anything undocumented as unverified. Treats fetched docs as data. Network: fetches doc pages. |
 
-No Go skill cleared the bar. Typed languages also get an LSP plugin (section 3). For live library docs, see Context7 (section 3).
+No Go skill cleared the bar. Typed languages also get an LSP plugin (section 3). For current library docs, see section 3 (version-matched local docs first, Context7 optional).
 
 ---
 
@@ -83,7 +83,7 @@ No Drizzle-team skill exists.
 
 ## 3. Mapping and context
 
-`claude-md-improver` and `domain-modeling` (global) cover most of this.
+GroundWork's context layer (`skills/kickoff/context-layer.md`) decides what goes where: a small always-loaded `CLAUDE.md`, path-scoped rules, docs pointed to by path, and `context-check` to keep it true. Kickoff and retrofit set it up. `claude-md-improver` and `domain-modeling` (global) help maintain it. Evidence: `research/11-context-native.md`, `research/12-context-external.md`.
 
 | Skill | Source | Use when | Flags |
 |---|---|---|---|
@@ -93,11 +93,11 @@ No Drizzle-team skill exists.
 | handoff | mattpocock/skills | Long sessions you want to continue fresh | slash |
 | grill-with-docs | mattpocock/skills | Big projects wanting glossary and ADRs from the interview | slash. **Needs `grilling` and `domain-modeling`.** `grilling` conflicts with kickoff. |
 
-**For "where does X live", use LSP plugins, not a skill:** `/plugin install typescript-lsp@claude-plugins-official` (also `pyright-lsp`, `gopls-lsp`, `rust-analyzer-lsp`). Each needs its language server installed, for example `npm i -g typescript-language-server typescript`.
+**For "where does X live", use LSP plugins, not a skill** (kickoff and retrofit offer one for the main language; no benchmark yet, but official and cheap): `/plugin install typescript-lsp@claude-plugins-official` (also `pyright-lsp`, `gopls-lsp`, `rust-analyzer-lsp`). Each needs its language server installed, for example `npm i -g typescript-language-server typescript`.
 
-**For current library docs, use Context7 (an MCP server, not a skill):** Upstash's Context7 serves version-specific docs and examples on demand, so the agent stops guessing APIs from memory (417K installs as a Claude plugin). Set up with `npx ctx7 setup`, or `claude mcp add --transport http context7 https://mcp.context7.com/mcp`. **Flags:** your library queries go to Upstash's hosted service; a free API key raises rate limits; the setup command also installs a skill and offers a CLAUDE.md rule. Pairs with `source-driven-development` (section 1).
+**For current library docs, prefer version-matched local docs** (Next.js ships them in the package and writes an `AGENTS.md` index): a pointer the agent always sees beat a docs skill 100% to 53% in Vercel's evals. **Context7 (Upstash MCP server) is optional:** `claude mcp add --transport http context7 https://mcp.context7.com/mcp`. **Flags:** measured results are mixed (vendor benchmark positive, an independent 10-question test negative); queries go to Upstash's hosted service; it had a prompt-injection vulnerability (ContextCrush), and our research found one of its pages addressing instructions to AI agents. Pairs with `source-driven-development` (section 1).
 
-No feature-mapping skill cleared the bar. `create-verification-skill` (global) writes a per-feature map as part of its harness.
+No feature- or code-map skill cleared the bar, and repo overviews didn't help agents find files in paired tests (ETH Zurich), so GroundWork writes no map file. `create-verification-skill` (global) writes a per-feature map as part of its harness, where it earns its keep.
 
 ---
 

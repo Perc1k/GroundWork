@@ -60,7 +60,7 @@ Order matters here: scaffolders refuse non-empty folders.
 
 1. **Scaffold first**, if the stack uses a generator. Generate into a temporary subfolder (for example `npx create-next-app@latest .scaffold --yes`), move its contents up, then delete the subfolder. Never pass `--overwrite` or `--force` to a scaffolder.
 2. `git init` if there's no repo yet.
-3. Write `CLAUDE.md` from `claude-project-template.md` (next to this file), with real commands. Keep it under about 80 lines. If the scaffolder wrote an `AGENTS.md`, import it with `@AGENTS.md` on line 1 instead of duplicating it. Next.js: follow the Next.js note in `catalog.md` (next to this file).
+3. **Context layer**, following `context-layer.md` (next to this file). Write `CLAUDE.md` from `claude-project-template.md` with real commands, keeping only what the code doesn't show and staying under 100 lines. If the scaffolder wrote an `AGENTS.md`, keep it and make `CLAUDE.md` `@AGENTS.md` plus Claude-only lines. If the framework ships version-matched docs, point to them under Docs (Next.js: follow the note in `catalog.md`). Offer the LSP plugin for the main language. Then run `context-check.sh` (next to this file) and fix what it finds.
 4. UI projects: write `DESIGN.md` at the root (visual direction, tokens, references). Design skills read and write this one file.
 5. Make sure one command proves the project works (tests, typecheck, lint). List the commands in `CLAUDE.md`.
 6. **Speed setup**, from `speed-setup.md` (next to this file): propose pre-approved safe commands and a format-after-edit hook for this stack, shown as the exact files. Write them only after the user approves, and ask whether they go in the shared `.claude/settings.json` or the personal `.claude/settings.local.json`.
@@ -90,4 +90,8 @@ Propose the first vertical slice: the thinnest end-to-end version of "the valuab
 
 ## Finish
 
-Summarize: brief written, skills installed, commands available, first slice. Add one line of session habits: `/clear` between unrelated tasks, `/usage` to see where tokens go. Then wait for the go-ahead before building.
+Summarize: brief written, skills installed, commands available, first slice. Add one line of session habits: `/clear` between unrelated tasks, `/usage` to see where tokens go.
+
+**Workflow learning (offer once).** Run `../checkup/learn.sh status` (relative to this file's folder). Only if it says plain `off` (not `on`, not `off (declined)`), ask one question with `AskUserQuestion`: "Want GroundWork to learn how you work and suggest setup changes over time? Metadata only, on this machine, deleted after 30 days; nothing you type is stored." Options: "Not now" and "Turn it on". On a work or managed machine, recommend "Not now". Then run `learn.sh optin` or `learn.sh decline`.
+
+Then wait for the go-ahead before building.

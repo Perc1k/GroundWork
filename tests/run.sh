@@ -54,6 +54,50 @@ check "no bin/ folder (it would put files on Claude's PATH and block claude.ai i
 check "no agents/ folder at the root (Explore stays opt-in)" test ! -e "$REPO/agents"
 check "claude plugin validate passes (if the CLI is installed)" bash -c "! command -v claude >/dev/null || (cd /tmp && claude plugin validate '$REPO' 2>&1 | grep -q 'Validation passed')"
 
+echo "Context layer"
+CC="$REPO/skills/kickoff/context-check.sh"
+CX="$(mktemp -d)"; mkdir -p "$CX/src" "$CX/.claude/rules"
+printf '{\n  "scripts": {\n    "test": "vitest"\n  }\n}\n' > "$CX/package.json"
+printf '# X\n- Test: `npm test`\n- Lint: `npm run lint`\n- Brief: `PROJECT_BRIEF.md`\n- Code: `src/`\n- Placeholder: `<command>`\n' > "$CX/CLAUDE.md"
+check "context-check flags a missing script and a missing file" bash -c "out=\$('$CC' '$CX'); [ \$? -eq 1 ] && echo \"\$out\" | grep -q 'no \"lint\" script' && echo \"\$out\" | grep -q 'PROJECT_BRIEF.md' && ! echo \"\$out\" | grep -q 'src/'"
+touch "$CX/PROJECT_BRIEF.md"; sed -i.bak 's/npm run lint/npm test/' "$CX/CLAUDE.md"
+check "context-check passes a true, small CLAUDE.md" "$CC" "$CX"
+for i in $(seq 1 120); do echo "line $i" >> "$CX/CLAUDE.md"; done
+check "context-check warns past 100 lines without failing" bash -c "out=\$('$CC' '$CX'); [ \$? -eq 0 ] && echo \"\$out\" | grep -q 'over the 100-line budget'"
+for i in $(seq 1 100); do echo "line $i" >> "$CX/CLAUDE.md"; done
+check "context-check fails past 200 lines" bash -c "! '$CC' '$CX' >/dev/null"
+printf -- '---\npaths:\n  - "src/**"\n---\nUse `src/`.\n' > "$CX/.claude/rules/ui.md"
+check "path-scoped rules don't count toward the always-loaded budget" bash -c "head -3 '$CX/CLAUDE.md' > '$CX/C2' && mv '$CX/C2' '$CX/CLAUDE.md' && '$CC' '$CX' | grep -q 'across: CLAUDE.md\$'"
+check "CLAUDE.md template has managed blocks and compact instructions" bash -c "grep -q 'groundwork:commands:start' '$REPO/skills/kickoff/claude-project-template.md' && grep -q '## Compact instructions' '$REPO/skills/kickoff/claude-project-template.md' && [ \$(wc -l < '$REPO/skills/kickoff/claude-project-template.md') -le 60 ]"
+check "no skill or agent points at docs/MAP.md" bash -c "! grep -rq 'docs/MAP.md' '$REPO/skills' '$REPO/extras' '$REPO/CLAUDE.global.md'"
+check "kickoff, retrofit and launch reach context-check" bash -c "for d in kickoff retrofit launch; do [ -x '$REPO'/skills/\$d/context-check.sh ] || exit 1; done; [ -x '$REPO/scripts/context-check' ]"
+
+echo "Workflow learner"
+LS="$REPO/skills/checkup/learn.sh"
+LH="$(mktemp -d)/gw"
+ev() { printf '%s' "$1" | GROUNDWORK_LEARN_HOME="$LH" "$LS" observe; }
+ev '{"session_id":"a","cwd":"/p","hook_event_name":"PostToolUse","tool_name":"Read"}'
+check "learner records nothing until opted in" bash -c "[ ! -e '$LH/events' ]"
+GROUNDWORK_LEARN_HOME="$LH" "$LS" optin >/dev/null
+ev '{"session_id":"a","cwd":"/Users/me/secret-proj","hook_event_name":"UserPromptSubmit","prompt":"No, wrong. My token is ghp_ABC123secret"}'
+ev '{"session_id":"a","cwd":"/Users/me/secret-proj","hook_event_name":"PostToolUseFailure","tool_name":"Bash","tool_input":{"command":"npx vitest run src/payroll.test.ts"},"error":"x"}'
+ev '{"session_id":"a","cwd":"/Users/me/secret-proj","hook_event_name":"PostToolUse","tool_name":"Edit","tool_input":{"file_path":"/Users/me/secret-proj/Salary.tsx"}}'
+ev '{"session_id":"a","cwd":"/p","hook_event_name":"PostToolUse","tool_name":"Skill","tool_input":{"skill":"tdd"}}'
+check "learner stores no message text, paths, commands or project names" bash -c "! grep -rqE 'ghp_|wrong|payroll|Salary|secret-proj|/Users' '$LH'"
+check "learner records a correction, a failed test run, a file type and a skill" bash -c "cat '$LH'/events/*.jsonl | grep -q '\"corr\":1' && cat '$LH'/events/*.jsonl | grep -q '\"ok\":0.*\"cat\":\"test\"' && cat '$LH'/events/*.jsonl | grep -q '\"ext\":\"tsx\"' && cat '$LH'/events/*.jsonl | grep -q '\"skill\":\"tdd\",\"by\":\"claude\"'"
+check "learner hook always exits 0, even on junk input" bash -c "echo 'not json' | GROUNDWORK_LEARN_HOME='$LH' '$LS' observe"
+check "no reminder before 14 days and 10 sessions" bash -c "[ -z \"\$(echo '{\"session_id\":\"b\",\"cwd\":\"/p\",\"source\":\"startup\"}' | GROUNDWORK_LEARN_HOME='$LH' '$LS' session-start)\" ]"
+sed -i.bak 's/^first_seen=.*/first_seen=1000000000/' "$LH/state"
+for i in $(seq 1 10); do echo "{\"session_id\":\"s$i\",\"cwd\":\"/p\",\"source\":\"startup\"}" | GROUNDWORK_LEARN_HOME="$LH" "$LS" session-start >/dev/null; done
+check "reminder shown once data is enough, then not again within a week" bash -c "rm -f '$LH/state.bak'; sed -i.bak '/^last_nudge=/d' '$LH/state'; a=\$(echo '{\"session_id\":\"z\",\"cwd\":\"/p\",\"source\":\"startup\"}' | GROUNDWORK_LEARN_HOME='$LH' '$LS' session-start); b=\$(echo '{\"session_id\":\"y\",\"cwd\":\"/p\",\"source\":\"startup\"}' | GROUNDWORK_LEARN_HOME='$LH' '$LS' session-start); echo \"\$a\" | grep -q '/groundwork:checkup' && [ -z \"\$b\" ]"
+check "reminder goes quiet after being ignored twice" bash -c "sed -i.bak '/^last_nudge=/d; /^nudges_ignored=/d; /^last_checkup=/d' '$LH/state'; printf 'last_nudge=1000000000\\nnudges_ignored=1\\n' >> '$LH/state'; [ -z \"\$(echo '{\"session_id\":\"x\",\"cwd\":\"/p\",\"source\":\"startup\"}' | GROUNDWORK_LEARN_HOME='$LH' '$LS' session-start)\" ]"
+printf 'I like test-first.\n' >> "$LH/profile.md"
+check "profile refresh keeps the user's own sections" bash -c "GROUNDWORK_LEARN_HOME='$LH' '$LS' profile /nonexistent >/dev/null && grep -q 'I like test-first.' '$LH/profile.md' && grep -q '### Skills used' '$LH/profile.md'"
+check "a snoozed suggestion records a date 30 days out" bash -c "GROUNDWORK_LEARN_HOME='$LH' '$LS' record ui-pass snooze && grep -qE 'ui-pass: snooze \\(until [0-9]{4}-[0-9]{2}-[0-9]{2}\\)' '$LH/recommendations.md'"
+check "opting out deletes recorded events" bash -c "GROUNDWORK_LEARN_HOME='$LH' '$LS' optout >/dev/null && [ ! -e '$LH/events' ] && GROUNDWORK_LEARN_HOME='$LH' '$LS' status | grep -qx off"
+check "plugin hooks.json is valid and points at the learner" node -e "const h=require('$REPO/hooks/hooks.json').hooks; const n=Object.values(h).flat().flatMap(g=>g.hooks).filter(x=>x.command.endsWith('/skills/checkup/learn.sh')).length; if(n!==6) process.exit(1)"
+check "checkup is slash-only" grep -q '^disable-model-invocation: true' "$REPO/skills/checkup/SKILL.md"
+
 echo "Feature mode and launch"
 check "kickoff routes to feature mode" bash -c "grep -q 'feature-mode.md' '$REPO/skills/kickoff/SKILL.md' && test -s '$REPO/skills/kickoff/feature-mode.md' && test -s '$REPO/skills/kickoff/feature-brief-template.md'"
 check "launch never acts on production without a go-ahead" grep -q "Never deploy, push to production" "$REPO/skills/launch/SKILL.md"

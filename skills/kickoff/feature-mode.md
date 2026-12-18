@@ -8,7 +8,7 @@ Use it when the change spans several files or areas, changes data or an API, or 
 
 Before asking anything, in one pass:
 
-- Read `CLAUDE.md` (or `AGENTS.md`), `PROJECT_BRIEF.md`, `DESIGN.md` and `docs/MAP.md` if they exist, plus any brief in `docs/features/` that overlaps this one (extend it rather than starting a rival).
+- Read `CLAUDE.md` (or `AGENTS.md`), `PROJECT_BRIEF.md` and `DESIGN.md` if they exist, plus any brief in `docs/features/` that overlaps this one (extend it rather than starting a rival).
 - Find the code the feature will touch. Use the Explore subagent or targeted searches; don't read whole folders.
 - Note the project's verification depth and commands in `CLAUDE.md`.
 
@@ -44,6 +44,8 @@ Fill `feature-brief-template.md` (next to this file) and save it as `docs/featur
 
 Break it into tasks, each with an acceptance check ("done when…"), how it'll be verified, and the files it touches (about five at most). Build in vertical slices with `craft`. Bugs found along the way get regression tests.
 
+If the work spans sessions, keep the feature brief's **Progress** section current: what's done, what's next, anything a fresh session must know. Only flip an acceptance item to passing after its check ran. A new session reads the brief, then `git log`, before anything else.
+
 ## Finish
 
-Set the feature brief's status to shipped with today's date. Summarize what shipped against "done means", which checks ran and their results, and anything left in "Later". If the project is heading to users, suggest `/launch`.
+Set the feature brief's status to shipped with today's date. Run `context-check.sh` (next to this file); if the feature changed commands, conventions or gotchas, propose the `CLAUDE.md` or `.claude/rules/` update as a diff. Summarize what shipped against "done means", which checks ran and their results, and anything left in "Later". If the project is heading to users, suggest `/launch`.

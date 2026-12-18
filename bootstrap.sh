@@ -97,12 +97,14 @@ update_claude_md() {
   fi
 }
 
-# Adds or removes our SessionStart entry in settings.json. $1 = add | remove
+# Adds or removes our hook entries in settings.json. $1 = add | remove.
+# The workflow learner's entries are added only when LEARN=1 (not in --plugin mode,
+# where the plugin's own hooks/hooks.json provides them).
 update_settings() {
   command -v node >/dev/null || { warn "Node.js not found, so settings.json wasn't changed. Install Node.js, then re-run."; return 1; }
   local settings="$CLAUDE_DIR/settings.json"
   [ "$1" = add ] && backup "$settings"
-  ACTION="$1" SETTINGS="$settings" REPO="$REPO" node -e '
+  ACTION="$1" SETTINGS="$settings" REPO="$REPO" LEARN="${LEARN:-0}" node -e '
     const fs = require("fs"), path = process.env.SETTINGS, repo = process.env.REPO;
     let s = {};
     if (fs.existsSync(path)) {
@@ -118,6 +120,17 @@ update_settings() {
     if (process.env.ACTION === "add") kept.push({ matcher: "startup|resume|clear|compact",
       hooks: [{ type: "command", command: "\"$HOME/.claude/hooks/groundwork-session-start.sh\"" }] });
     if (kept.length) s.hooks.SessionStart = kept; else delete s.hooks.SessionStart;
+    const learner = h => h && typeof h.command === "string" && h.command.includes("checkup/learn.sh");
+    const learnCmd = arg => ({ type: "command", command: "\"$HOME/.claude/skills/checkup/learn.sh\" " + arg });
+    const events = { SessionStart: "session-start", UserPromptSubmit: "observe", UserPromptExpansion: "observe",
+                     PostToolUse: "observe", PostToolUseFailure: "observe", SessionEnd: "observe" };
+    for (const [ev, arg] of Object.entries(events)) {
+      const gs = (Array.isArray(s.hooks[ev]) ? s.hooks[ev] : [])
+        .map(g => ({ ...g, hooks: (g.hooks || []).filter(h => !learner(h)) })).filter(g => g.hooks.length);
+      if (process.env.ACTION === "add" && process.env.LEARN === "1")
+        gs.push({ hooks: [{ ...learnCmd(arg), ...(arg === "observe" ? { async: true } : { timeout: 5 }) }] });
+      if (gs.length) s.hooks[ev] = gs; else delete s.hooks[ev];
+    }
     if (!Object.keys(s.hooks).length) delete s.hooks;
     fs.writeFileSync(path, JSON.stringify(s, null, 2) + "\n");
   '
@@ -257,7 +270,7 @@ uninstall() {
     if links_into_repo "$dest"; then rm -f "$dest"; ok "subagent $(basename "$dest" .md)"; fi
   done
   update_claude_md remove || true
-  [ -f "$CLAUDE_DIR/settings.json" ] && update_settings remove && ok "session-start hook entry"
+  [ -f "$CLAUDE_DIR/settings.json" ] && update_settings remove && ok "hook entries (session start, workflow learner)"
   names="$(grep -vE '^\s*(#|$)' "$REPO/skills.lock" | awk '{ print ($1 == "design" || $1 == "needs-ast-grep") ? $3 : $2 }' | tr '\n' ' ')"
   echo
   echo "Third-party skills were left in place. To remove them too:"
@@ -308,7 +321,11 @@ if $want_hook; then
   say "5. Session-start hook → $CLAUDE_DIR/settings.json"
   mkdir -p "$(dirname "$HOOK_LINK")"
   ln -sfn "$REPO/hooks/session-start.sh" "$HOOK_LINK"
-  if update_settings add; then ok "hook entry (runs $HOOK_LINK)"; else status=1; fi
+  if $want_plugin; then learn=0; else learn=1; fi
+  if LEARN="$learn" update_settings add; then
+    ok "hook entry (runs $HOOK_LINK)"
+    [ "$learn" = 1 ] && ok "workflow learner hooks (inactive until you turn learning on with /checkup)"
+  else status=1; fi
 fi
 
 if $want_agents; then

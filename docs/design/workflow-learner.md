@@ -1,6 +1,6 @@
 # Design: the workflow learner
 
-**Status:** proposed, 2026-12-18 · **Evidence:** `research/13-workflow-learning.md`
+**Status:** v0 built, 2026-12-18 (v0.6.0); v1 and v2 planned · **Evidence:** `research/13-workflow-learning.md`
 
 ## The idea
 
@@ -34,11 +34,11 @@ One background (async) hook writes small event records to `~/.claude/groundwork/
 - **Your preferences** (only you write these)
 - **Don't suggest** list
 
-A script recomputes the numbers. A model may only *propose* edits to the profile, as a diff you accept. The profile is never loaded into your sessions automatically, which protects it from being poisoned and keeps it from costing tokens; only `/groundwork:review` reads it.
+A script recomputes the numbers. A model may only *propose* edits to the profile, as a diff you accept. The profile is never loaded into your sessions automatically, which protects it from being poisoned and keeps it from costing tokens; only `/groundwork:checkup` reads it.
 
-## Reviews
+## Checkups
 
-`/groundwork:review`, run whenever you like. GroundWork also mentions it at most once every 7 days, as one line at session start, and only after 14 days and 10 sessions of data. If you ignore that line twice, it goes quiet until you run the review yourself.
+`/groundwork:checkup`, run whenever you like. GroundWork also mentions it at most once every 7 days, as one line at session start, and only after 14 days and 10 sessions of data. If you ignore that line twice, it goes quiet until you run the review yourself.
 
 Evidence comes in three strengths:
 
@@ -54,7 +54,7 @@ Weekly, it checks Anthropic's official and community plugin directories, skills.
 
 ## Versions
 
-- **v0:** opt-in question; the metadata hook; `/groundwork:review` with usage evidence and up to 3 suggestions from the existing vetted catalog; Try / Not now / Never.
+- **v0:** opt-in question; the metadata hook; `/groundwork:checkup` with usage evidence and up to 3 suggestions from the existing vetted catalog; Try / Not now / Never.
 - **v1:** friction evidence; model-proposed profile edits; weekly discovery.
 - **v2:** head-to-head tests on your own tasks.
 

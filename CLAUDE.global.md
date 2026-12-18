@@ -15,6 +15,7 @@
 - Find the root cause before fixing a bug. No stacked guesses.
 
 ## Context and cost
+- A project's `CLAUDE.md` holds only what the code doesn't show and stays under about 100 lines; area rules go in `.claude/rules/` with `paths:`. Point to deeper docs by path instead of importing them.
 - Gather independent facts in one pass. Search or outline before reading, and open only the lines you need. Read whole files only to edit them.
 - Keep project `CLAUDE.md` files short. Procedures belong in skills; `CLAUDE.md` holds pointers and commands.
 - Send noisy work (long test runs, logs, broad searches) to subagents and ask for short summaries back. Simple searches and lookups don't need the strongest model.

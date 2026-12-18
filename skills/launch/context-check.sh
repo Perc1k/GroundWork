@@ -1,0 +1,1 @@
+../kickoff/context-check.sh
