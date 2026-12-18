@@ -1,89 +1,118 @@
 # GroundWork
 
-My foundation for every project. One command starts a new idea, Claude grills me until the plan is solid, writes the brief, shops for the right skills, and only then writes code, to a bar with no slop.
+[![ci](https://github.com/Perc1k/GroundWork/actions/workflows/ci.yml/badge.svg)](https://github.com/Perc1k/GroundWork/actions/workflows/ci.yml)
+
+**A project-kickoff foundation for Claude Code.** Every new project starts with a short interview, gets a written brief, picks a small set of vetted agent skills that fit its stack, and is built to a clear quality bar with real verification.
 
 ```
-newproject my-idea
+newproject my-idea      # or open an empty folder in Claude and type /kickoff
 ```
 
 ```
- newproject ──▶ /kickoff ──▶ grill me ──▶ PROJECT_BRIEF.md ──▶ /shop ──▶ CLAUDE.md ──▶ first slice
-                  │           (or just     (scope, stack,      (6 buckets,  (commands,    (built with
-                  │            describe)    vocabulary,         by stack,    conventions,  /craft, verified
-                  │                         decisions)          vetted)      loadout)      before "done")
+ new folder ──▶ /kickoff ──▶ interview ──▶ PROJECT_BRIEF.md ──▶ CLAUDE.md ──▶ /shop ──▶ first slice
+                             (or just      (scope, stack,       (commands,    (skills     (built with craft,
+                              describe)     quality bar)         verify depth) by stack)   verified before done)
 
- existing project ──▶ /retrofit ──▶ reads the code ──▶ fixes CLAUDE.md ──▶ /shop
+ existing repo ──▶ /retrofit ──▶ reads the code ──▶ fixes CLAUDE.md ──▶ proof loop ──▶ /shop
 ```
 
-## The pieces
+**Who it's for:** anyone using Claude Code (terminal or VS Code) who wants projects to start well and stay well-built, without hunting for skills. Works on macOS and Linux.
 
-| | What it does |
-|---|---|
-| **`/kickoff`** | Offers *grill me* (default) or *just describe it*. Interviews one question at a time with a recommended answer each time, translates my words into proper technical terms, writes `PROJECT_BRIEF.md`, `CLAUDE.md` and `DESIGN.md`, sets up test and lint commands, and plans the first vertical slice. |
-| **`/retrofit`** | For projects already underway. Reads the code and git history instead of interviewing, asks at most two questions, fixes the project's `CLAUDE.md`, and shops for what's missing. |
-| **`/shop`** | Detects the stack, sorts needs into six buckets, and proposes at most 8 skills from the vetted catalog, then my GitHub, then public registries. Explains every risk flag and installs only after I say yes. `/shop refresh` suggests only what's new since last time. |
-| **`/craft`** | The quality bar: deep modules, honest names, earned abstractions, a slop list, and a polish pass that ends with running the proof. |
-| **Catalog** | `skills/shop/catalog.md`: every skill that cleared the bar, by bucket, with flags and "pick one per job" rules. |
-| **Research** | `research/`: the six reports behind the catalog, with evidence, sources and everything that got rejected and why. |
-| **`newproject`** | Makes the folder, runs `git init`, and opens Claude straight into `/kickoff`. `--github` also creates a private repo, but only if `gh` is signed in as the account in `config.sh`. |
-| **Hook** | Offers `/kickoff` when a session opens in a brand-new folder. Also carries lean mode. |
+## Contents
+[Quick start](#quick-start) · [What setup changes](#what-setup-changes) · [Using it](#using-it) · [The catalog](#the-catalog) · [Personalize](#personalize) · [Work laptops](#work-laptops) · [Updating](#updating) · [Lean mode](#lean-mode) · [Credits](#credits)
 
-## The six buckets
+## Quick start
 
-Six research agents searched for skills in each bucket and held every candidate to the same bar (`research/RUBRIC.md`): a proven author, real evidence, instructions read in full, safe, maintained, and adding something new. Most failed.
-
-| Bucket | Highlights |
-|---|---|
-| **1. Code craft by stack** | Vercel's React rules, Matteo Collina's Node and TypeScript skills, Paul Hudson's SwiftUI, Astral's uv/ruff/ty, Apollo's Rust |
-| **2. Architecture and backend** | Addy Osmani's API design and security, Supabase's Postgres rules (95% eval impact), Sentry security review, Prisma, Cloudflare, Stripe, Better Auth |
-| **3. Mapping and context** | Anthropic's claude-md-improver, Matt Pocock's domain-modeling, LSP plugins for "where does X live" |
-| **4. Token efficiency** | Most tools failed paired tests. What survived: JetBrains' lean rules (−18% median cost), ast-grep outlines, and leaner habits |
-| **5. Design systems and frontend** | Impeccable, Vercel's Web Interface Guidelines, Emil Kowalski's motion skills, official shadcn and Figma skills, Addy Osmani's accessibility loop |
-| **6. Validation loops** | Lauren Tan's project-specific verification harness, Microsoft's playwright-cli, Hamel Husain and Shreya Shankar's evals, Trail of Bits property testing |
-
-## Set up a machine
+Needs: [Claude Code](https://docs.claude.com/en/docs/claude-code), git, and Node.js (for `--core` and `--hook`). Setup runs in a terminal; VS Code's built-in terminal works (`` Ctrl+` ``).
 
 ```bash
 git clone https://github.com/Perc1k/GroundWork ~/Developer/GroundWork
 cd ~/Developer/GroundWork
-./bootstrap.sh --all
+./bootstrap.sh                 # GroundWork's own skills, rules and newproject. No network.
+./bootstrap.sh --core          # optional: up to 15 vetted third-party skills, pinned to reviewed commits
+./bootstrap.sh --hook          # optional: offer /kickoff automatically in new folders
 ```
 
-| Flag | Adds |
+Keep the cloned folder where it is: your skills and the hook run from it. Run `./tests/run.sh` any time to check your setup logic (offline, uses throwaway folders).
+
+## What setup changes
+
+| Flag | Changes | Undo |
+|---|---|---|
+| *(none)* | Symlinks `kickoff`, `retrofit`, `shop`, `craft` into `~/.claude/skills/`. Adds a block between `<!-- groundwork:start -->` and `<!-- groundwork:end -->` to `~/.claude/CLAUDE.md`. Links `newproject` into `~/.local/bin/`. | `./bootstrap.sh --uninstall` |
+| `--core` | Installs the skills in `skills.lock` into `~/.claude/skills/`, each at its pinned commit. Shows the installer's warnings. | `--uninstall` prints the removal command |
+| `--impeccable` | With `--core`: Impeccable instead of frontend-design (read its flags in the catalog first) | as above |
+| `--hook` | Adds one `SessionStart` entry to `~/.claude/settings.json` and a link in `~/.claude/hooks/` | `--uninstall` |
+
+Before the first change to any file, the original is saved as `*.pre-groundwork`. Re-running is safe. `SECURITY.md` lists every network call.
+
+## Using it
+
+Everything below works in the terminal and in the VS Code Claude panel. Both read the same `~/.claude` folder.
+
+| You type | What happens |
 |---|---|
-| *(none)* | Links my skills, global `CLAUDE.md` block, `newproject` |
-| `--core` | The vetted global core (catalog section 0) |
-| `--impeccable` | With `--core`: Impeccable instead of frontend-design. It downloads a checksum-verified binary, so read its flag in the catalog first. |
-| `--hook` | The session hook in `~/.claude/settings.json` (backed up first) |
-| `--all` | `--core` and `--hook` |
+| `/kickoff` | In an empty folder: a one-question-at-a-time interview (or "just describe it"), `PROJECT_BRIEF.md`, `CLAUDE.md`, `DESIGN.md` for UI, a verification depth, skills, and a plan for the first slice. No code until you approve. |
+| `/retrofit` | In an existing repo: reads code, git history and any agent rule files (Cursor, Copilot), asks at most three questions, fixes `CLAUDE.md`, proposes a proof loop, then shops. |
+| `/shop` | Detects the stack and proposes up to 8 skills from the catalog, pinned to the commit it read, with every risk explained. Installs only after you say yes. `/shop refresh` shows what's changed. |
+| *(automatic)* | `craft`, the quality bar: match existing patterns, deep modules, honest names, a slop list, and a polish pass that runs the tests before "done". |
 
-Re-run any time to update. It changes things in place and keeps backups (`*.bak`).
+`newproject <name>` creates `~/Developer/<name>`, runs `git init`, and opens Claude in `/kickoff`. Add `--code` to open VS Code instead, or `--github` to also create a private repo (needs `GITHUB_USER` in `config.local.sh`; it never pushes).
 
-Needs: Claude Code, Node.js (for `npx`), and the GitHub CLI (`brew install gh`) for `--github`. Optional: `brew install ast-grep` for code outlines. Edit `config.sh` for the GitHub account, projects folder and lean mode.
+With `--core`, you also get slash commands from Lauren Tan's pstack: `/reframe` (learn the expert vocabulary for what you're describing), `/sharpen` (make a request deeper), `/unslop` (remove machine-sounding prose) and `/create-verification-skill` (build a reusable verification harness for this project).
 
-### Lean mode
+## The catalog
 
-Set `LEAN_MODE="on"` in `config.sh` (needs `--hook`). It injects JetBrains' token-saving rules into every session: one-pass recon, narrow reads, stop when the check passes. In their paired tests it cut median cost 17.9% with no quality change, though a later run found −10%. It's off by default because it discourages building tests the task didn't ask for. An explicit test request or `/tdd` still wins.
+[`skills/shop/catalog.md`](skills/shop/catalog.md) lists every skill that cleared a strict bar ([`research/RUBRIC.md`](research/RUBRIC.md)): proven author, real evidence, instructions read in full, safe, maintained, and adding something new. Most candidates failed. The reports behind it, including what was rejected and why, are in [`research/`](research/).
 
-## Adding a skill
+| Section | Highlights |
+|---|---|
+| **0. Global core** (`--core`) | Matt Pocock's `tdd` and `domain-modeling`, Superpowers' `systematic-debugging` and `verification-before-completion`, Anthropic's `claude-md-improver` and `frontend-design`, Vercel's interface guidelines, Emil Kowalski's motion craft, Lauren Tan's pstack |
+| **1. Code craft by stack** | Vercel's React rules, Matteo Collina's Node and TypeScript, Paul Hudson's SwiftUI, Astral's Python tooling, Apollo's Rust |
+| **2. Architecture and backend** | Addy Osmani's API design and security, Supabase's Postgres rules, Sentry's security review, Prisma, Cloudflare, Stripe, Better Auth |
+| **3. Mapping and context** | LSP plugins for code navigation, Sentry's `agents-md`, doc-drift checks |
+| **4. Token efficiency** | Most tools failed paired cost tests. Survivors: lean mode (optional) and ast-grep. |
+| **5. Design and frontend** | Impeccable (optional), official shadcn and Figma skills, Addy Osmani's accessibility loop, Emil's UI stress tests |
+| **6. Verification** | Organized by stage (pre-production, deploy, release, post-release) with a ladder for each quality bar: Microsoft's Playwright CLI, Trail of Bits property testing and semgrep, Hamel Husain and Shreya Shankar's evals, Grafana k6, Vercel flags and rollouts, Sentry's production-error-to-regression-test loop |
+| **7. Workflow packs** | Garry Tan's gstack, Superpowers, Matt Pocock's full set: whole workflows you'd pick *instead of* GroundWork's pieces |
+
+An independent review of this repo by six reviewers is in [`research/reviews/`](research/reviews/).
+
+## Personalize
+
+Shared defaults live in the repo. Your own settings live in two git-ignored files, so updates never conflict:
 
 ```bash
-mkdir skills/<name> && $EDITOR skills/<name>/SKILL.md   # frontmatter: name + description
-./bootstrap.sh
+cp config.local.example.sh config.local.sh   # GitHub login for newproject --github, projects folder, lean mode
+cp personal.example.md personal.md           # your role and preferences, added to every session
+./bootstrap.sh                               # re-run to apply personal.md
 ```
 
-The description is what Claude matches on, so say exactly when to use it. To add a third-party skill to the catalog, read its `SKILL.md` first, hold it to `research/RUBRIC.md`, and record it with its flags.
+## Work laptops
 
-## Use it yourself
+Check your company's policy on third-party agent skills and hooks first. Plain `./bootstrap.sh` makes no network calls; `--core` pulls pinned skills from GitHub; skip `--hook` if hooks are restricted. Keep personal GitHub accounts off work machines. Details in [`SECURITY.md`](SECURITY.md).
 
-Fork it, then edit `config.sh` (your GitHub login and projects folder) and the "Talking to me" section of `CLAUDE.global.md`. Third-party skills aren't copied into this repo; `bootstrap.sh --core` installs them from their own authors, under their own licenses. The one exception is lean mode's instruction file, vendored under MIT from JetBrains.
+## Updating
 
-## Rules
+Your skills and hook run from the clone, so pulling changes what runs next session. Review first:
 
-- Read a skill before installing it. Skills are standing instructions with my permissions.
-- One skill per job. Overlapping skills fight.
-- Global set stays small. Everything else is per project, via `/shop`.
+```bash
+git fetch && git log -p HEAD..origin/main
+git pull && ./bootstrap.sh --core     # re-applies the block and any re-pinned skills
+```
+
+Maintainers bump pinned skills only after reading upstream changes (`./bootstrap.sh --diff-lock`). Releases are tagged; see [`CHANGELOG.md`](CHANGELOG.md).
+
+## Lean mode
+
+Off by default. Set `LEAN_MODE="on"` in `config.local.sh` (needs `--hook`) to add JetBrains' token-saving rules to every session: one-pass recon, narrow reads, stop when the check passes. Their paired tests on Sonnet at low effort measured −17.9% median cost in one run and −10% (not significant) in another; expect less on stronger models. The hook adds a precedence line so it never overrides tests or the ask-before-installing rule.
+
+## Contributing and security
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) (how to propose a skill, the bash 3.2 rules, tests) and [`SECURITY.md`](SECURITY.md) (what runs where, pinning, private vulnerability reporting).
 
 ## Credits
 
-Core skills by [Matt Pocock](https://github.com/mattpocock/skills), [Jesse Vincent (Superpowers)](https://github.com/obra/superpowers), [Lauren Tan (pstack)](https://github.com/cursor/plugins/tree/main/pstack), [Anthropic](https://github.com/anthropics/skills), [Vercel](https://github.com/vercel-labs/agent-skills), [Emil Kowalski](https://github.com/emilkowalski/skills) and [ast-grep](https://github.com/ast-grep/agent-skill). Lean mode from [JetBrains benjamin-plus](https://github.com/JetBrains/benjamin-plus-skill). MIT licensed.
+Skills by [Matt Pocock](https://github.com/mattpocock/skills), [Jesse Vincent (Superpowers)](https://github.com/obra/superpowers), [Lauren Tan's pstack](https://github.com/cursor/plugins) (plus the [backnotprop/pstack](https://github.com/backnotprop/pstack) mirror for two skills), [Anthropic](https://github.com/anthropics/skills) and [its plugin marketplace](https://github.com/anthropics/claude-plugins-official), [Vercel](https://github.com/vercel-labs/agent-skills), [Emil Kowalski](https://github.com/emilkowalski/skills), [Paul Bakaus](https://github.com/pbakaus/impeccable) and [ast-grep](https://github.com/ast-grep/agent-skill). Lean mode from [JetBrains benjamin-plus](https://github.com/JetBrains/benjamin-plus-skill) (MIT). The verification-by-stage map follows Cindy Sridharan's testing taxonomy.
+
+[MIT licensed](LICENSE).

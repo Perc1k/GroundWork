@@ -1,81 +1,86 @@
 ---
 name: kickoff
-description: Start a new project properly. Use when the user types /kickoff, says "new project", "let's start something", or "grill me" about something not yet built, or when a session opens in an empty or brand-new repo. Interviews the user (or takes a plain description if they'd rather skip), writes PROJECT_BRIEF.md and a project CLAUDE.md, then loads the right skills with /shop before any code is written.
+description: Starts a brand-new project properly. Interviews the user one question at a time (or takes a plain description), writes PROJECT_BRIEF.md and a project CLAUDE.md, picks a verification depth, loads matching skills through the shop skill, and plans the first vertical slice before any code. Use when the user wants to start a new project or app from an empty folder, or says "grill me" about something not yet built. Not for existing codebases (use retrofit).
 ---
 
 # Kickoff
 
-The first hour of a project decides most of its quality. Kickoff turns a rough idea into a shared, written understanding, then sets up the project so every later session starts from it. No code until the brief is approved.
+The first hour decides most of a project's quality. Kickoff turns a rough idea into a written, shared understanding, then sets the project up so every later session starts from it. No code until the brief is approved.
 
 ## 0. Read the room
 
-Before asking anything:
-
-- Look at the working directory. Is it empty, a fresh scaffold, or an existing codebase? If code exists, read the README, package manifest and top-level structure first. Never ask a question the repo already answers.
-- If `PROJECT_BRIEF.md` already exists, this isn't a kickoff. Offer to revisit the brief or run `/shop` instead.
+- Look at the folder. If it already holds real code, stop and suggest `/retrofit` instead.
+- If `PROJECT_BRIEF.md` exists, this isn't a kickoff. Offer to revisit the brief or run `/shop refresh`.
 
 Then offer the two modes in one short message, with grilling as the default:
 
-> **Grill me** (recommended): I interview you one question at a time until the plan has no open branches. 10 to 20 minutes.
-> **Just describe it**: you write it out, I fill the gaps from sensible defaults, and I only ask about decisions that are expensive to get wrong.
+> **Grill me** (recommended): I ask one question at a time until the plan has no open branches. 10 to 20 minutes.
+> **Just describe it**: you write it out, I fill gaps with sensible defaults and only ask about decisions that are expensive to get wrong.
 
-If the user already described the project in detail in their first message, treat that as their opening answer and go straight to grilling the gaps.
+If the first message already describes the project in detail, treat it as the opening answer and grill only the gaps.
 
 ## 1. Grill
 
-Rules for the interview:
+- **One question at a time**, with the `AskUserQuestion` tool when available: 2 to 4 concrete options, your recommendation first, marked "(Recommended)" with a one-line reason.
+- **Always recommend**, so the user can say "yes" and move on.
+- **Depth first.** Close one branch (who is it for?) before opening the next. Follow up when an answer opens new questions.
+- **Translate as you go.** Reflect everyday words back as the proper term and confirm it: "So that's optimistic UI: the change shows instantly, then syncs. Right?"
+- **Challenge gently.** If a choice conflicts with an earlier answer or bloats v1, say so once and offer the smaller option.
+- **Show the running decision list** every 5 or so questions.
 
-- **One question at a time.** Use the ask-question tool when it exists, with 2 to 4 concrete options. Put your recommended answer first and mark it "(Recommended)", with a one-line reason.
-- **Always recommend.** Every question carries your best guess, so the user can answer "yes" and move on. Grilling should feel fast.
-- **Depth first.** Walk the decision tree. Close one branch (for example, "who is the user?") before opening the next, and follow up when an answer opens new questions.
-- **Translate as you go.** When the user describes something in everyday words, reflect it back with the proper technical term and confirm it: "So that's optimistic UI: the change shows instantly, then syncs. Right?" This is the vocabulary pass. It's what turns rambling into precise prompts.
-- **Challenge gently.** If a choice conflicts with an earlier answer, or makes v1 much bigger, say so once and offer the smaller option.
-- **Keep a running decision log** (short bullets) and show it every 5 or so questions so the user can correct course.
-
-Branches to cover, in roughly this order. Skip any the user or repo has already settled:
+Cover, skipping anything already settled:
 
 1. **Core idea**: what it is, who it's for, the one job it must do well.
-2. **The fun or valuable part**: the single thing that makes it worth building. That gets built first.
-3. **v1 scope**: what "done" looks like, and what is explicitly out.
-4. **Experience**: key screens or flows, interaction feel, visual direction, references the user likes.
+2. **The valuable part**: the single thing that makes it worth building. It gets built first.
+3. **v1 scope**: what "done" looks like, and what is out.
+4. **Experience**: key flows, interaction feel, visual direction, references.
 5. **Stack**: language, framework, data, hosting. Recommend boring, well-documented choices unless the user wants otherwise.
-6. **Quality bar**: prototype, portfolio piece, or production. Tests? Accessibility? Performance targets?
-7. **Working style**: how much the agent decides alone, commit cadence, anything to always or never do.
+6. **Quality bar**: prototype, portfolio piece, or production. This sets the verification depth in step 4.
+7. **Working style**: how much the agent decides alone, commit cadence, always/never rules.
 
-Stop when the remaining questions wouldn't change the plan. Say so explicitly: "I've got enough. Here's the brief."
+Stop when remaining questions wouldn't change the plan, and say so.
 
-## 2. Offer the sharpening skills
+If `/reframe` or `/sharpen` are installed and the domain is new to the user, offer them in one line before writing the brief (they're slash-only, so the user has to type them).
 
-`/reframe` and `/sharpen` are slash-only skills, so you can't run them yourself. If they're installed (check `~/.claude/skills/` and `.claude/skills/`), and the project lives in a field the user is new to, suggest them in one line:
+## 2. Write the brief
 
-> Want to run `/reframe` on this before I write the brief? It'll teach the expert terms for this domain and rewrite the idea with them.
+Fill `brief-template.md` (next to this file) and save it as `PROJECT_BRIEF.md`. Use the user's words for intent and precise terms for anything technical. Every section gets a real answer or "Not decided: <default we'll use>". Domain terms go in `GLOSSARY.md` (the `domain-modeling` skill keeps it, if installed); the brief links to it.
 
-If the user runs them, fold the new terms into the brief.
+Show the brief and wait for approval.
 
-## 3. Write the brief
+## 3. Set up the project
 
-Fill `brief-template.md` (next to this file) and save it as `PROJECT_BRIEF.md` in the project root. Use the user's own words for intent, and the precise terms for anything technical. Every section gets a real answer or an explicit "Not decided: <default we'll use>".
+Order matters here: scaffolders refuse non-empty folders.
 
-Show it and ask for corrections. Don't move on until the user approves it.
+1. **Scaffold first**, if the stack uses a generator. Generate into a temporary subfolder (for example `npx create-next-app@latest .scaffold --yes`), move its contents up, then delete the subfolder. Never pass `--overwrite` or `--force` to a scaffolder.
+2. `git init` if there's no repo yet.
+3. Write `CLAUDE.md` from `claude-project-template.md` (next to this file), with real commands. Keep it under about 80 lines. If the scaffolder wrote an `AGENTS.md`, import it with `@AGENTS.md` on line 1 instead of duplicating it. Next.js: follow the Next.js note in `catalog.md` (next to this file).
+4. UI projects: write `DESIGN.md` at the root (visual direction, tokens, references). Design skills read and write this one file.
+5. Make sure one command proves the project works (tests, typecheck, lint). List the commands in `CLAUDE.md`.
+6. First commit: the brief, `CLAUDE.md`, `DESIGN.md` and the scaffold.
 
-## 4. Shop for skills
+Ask before creating a remote repository or pushing.
 
-Run the `shop` skill with the brief as its shopping list. It proposes a small loadout, vets it, and installs it into the project after approval.
+## 4. Pick the verification depth
 
-## 5. Set up the project
+Use the ladder in `catalog.md` (next to this file, section 6). The quality bar picks the row:
 
-- Write the project's `CLAUDE.md` from `claude-project-template.md` (next to this file). Fill in the stack, commands, conventions and the skills loadout. Keep it under about 80 lines, because it loads every session.
-- Make sure the project has a way to **prove things work**: a test runner, a typecheck or lint command, and a dev server command. If the stack has none yet, set them up as part of the first slice, and list the exact commands in `CLAUDE.md`.
-- Next.js: don't install a Next skill. Use the version-matched agent docs Next generates (`next dev` on 16.3+, or `npx @next/codemod@canary agents-md` on older versions, after asking).
-- UI projects: create `DESIGN.md` at the repo root (visual direction, tokens, references from the brief). The design skills read and write this one file.
-- Typed languages: suggest the matching LSP plugin from claude-plugins-official (for example `typescript-lsp`) so the agent can jump to definitions instead of reading whole files.
-- If there's no git repo, run `git init` and make the first commit with the brief and `CLAUDE.md`.
-- Ask before creating a remote repository or pushing anywhere.
+- **Prototype**: lint, typecheck, one smoke test of the main flow.
+- **Portfolio piece**: add unit tests on core logic, an end-to-end test of the main flow, accessibility checks, and error tracking once it's deployed.
+- **Production**: add property-based tests where money or parsing is involved, security scanning, load testing, feature flags with staged rollouts, and production-error triage.
+
+For portfolio and production, ask (one question each, with options): where it will be hosted, which feature-flag provider (if any), which error tracker, and whether there's an API spec. The answers decide the deploy, release and post-release rows.
+
+Fill the `## Verification` block in `CLAUDE.md` with one command per stage, ordered cheapest first. Suggest `/create-verification-skill` once the first slice runs, so later sessions run one saved harness instead of re-deriving checks.
+
+## 5. Shop for skills
+
+Run the `shop` skill. During kickoff it takes the stack and needs from the brief, since there's little code yet.
 
 ## 6. Plan the first slice
 
-Propose the first **vertical slice**: the thinnest end-to-end version of "the fun part" that runs. List 3 to 7 steps, each with how it'll be verified. Wait for a go-ahead, then build it following the `craft` skill.
+Propose the first vertical slice: the thinnest end-to-end version of "the valuable part" that runs. 3 to 7 steps, each with how it'll be verified.
 
 ## Finish
 
-End with a short summary: brief written, skills installed, commands available, and the first slice. Then stop and wait.
+Summarize: brief written, skills installed, commands available, first slice. Then wait for the go-ahead before building.

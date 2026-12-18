@@ -1,4 +1,4 @@
-<!-- Vendored from github.com/JetBrains/benjamin-plus-skill @ 0f7b2df (MIT, (c) 2026 benjamin-plus contributors). SHA-256 of upstream file: 8d323e74e82ea1ba853cf995ccb5a6b662205ba14e875eaf520157c5def531e8. Used only when LEAN_MODE is on in config.sh. -->
+<!-- Vendored from github.com/JetBrains/benjamin-plus-skill @ 0f7b2df. MIT license: see hooks/LICENSE.benjamin-plus. SHA-256 of the upstream file: 8d323e74e82ea1ba853cf995ccb5a6b662205ba14e875eaf520157c5def531e8. Used only when LEAN_MODE is on. -->
 BENJAMIN-PLUS MODE ACTIVE
 
 # Benjamin-Plus

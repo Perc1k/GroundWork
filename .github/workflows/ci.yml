@@ -1,0 +1,34 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install shellcheck
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then brew install shellcheck; else sudo apt-get install -y shellcheck; fi
+      - name: Lint scripts
+        run: shellcheck -x -S warning bootstrap.sh bin/newproject hooks/session-start.sh tests/run.sh config.sh config.local.example.sh
+      - name: Tests (macOS runs them under the stock /bin/bash 3.2)
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then /bin/bash --version | head -1; /bin/bash tests/run.sh; else ./tests/run.sh; fi
+      - name: Vendored lean-mode file matches upstream checksum
+        run: |
+          expected=$(sed -n 's/.*SHA-256 of the upstream file: \([0-9a-f]\{64\}\).*/\1/p' hooks/lean-instruction.md)
+          actual=$(tail -n +2 hooks/lean-instruction.md | shasum -a 256 | cut -d' ' -f1)
+          test "$expected" = "$actual"

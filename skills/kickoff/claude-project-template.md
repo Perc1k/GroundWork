@@ -1,6 +1,6 @@
 # <Project name>
 
-<One sentence from PROJECT_BRIEF.md.> Read `PROJECT_BRIEF.md` before any non-trivial change. It is the source of truth for scope and decisions.
+<One sentence: what this is.> <Only if PROJECT_BRIEF.md exists:> Scope and decisions live in `PROJECT_BRIEF.md`; read it before non-trivial changes.
 
 ## Commands
 - Dev: `<command>`
@@ -8,7 +8,13 @@
 - Typecheck / lint: `<command>`
 - Build: `<command>`
 
-Run test and typecheck before saying any task is done, and show the result.
+## Verification
+Depth: <prototype | portfolio | production>. Run cheapest first and stop at the first failure. Show results before calling any task done.
+1. Types and lint: `<command>`
+2. Unit and property tests: `<command>`
+3. App check: `<verify-<app> skill or e2e command>`
+4. <Portfolio and up: accessibility / performance command>
+5. <Production: load test against staging, release and rollout steps, error-tracker checks>
 
 ## Stack and structure
 - <framework, language, key libraries>
@@ -17,10 +23,10 @@ Run test and typecheck before saying any task is done, and show the result.
 ## Conventions
 - <naming, file layout, state management, styling approach>
 - Follow existing patterns in the codebase over generic best practice.
-- Craft rules: see the `craft` skill. Small diffs, no dead code, no comments that restate code.
+- Keep diffs small; no dead code; comments explain why, not what.
 
 ## Skills for this project
-<One line each: `/skill`: when to use it here.>
+<One line each: `/skill`: when to use it here. Slash-only skills must say when to type them.>
 
 ## Decisions
-New decisions go in the Decision log in `PROJECT_BRIEF.md`, with the date and the reason.
+<Only if there's no PROJECT_BRIEF.md:> Record decisions here, one line each with date and reason.

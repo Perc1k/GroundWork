@@ -1,150 +1,250 @@
 #!/usr/bin/env bash
-# Sets up GroundWork on this machine. Safe to re-run.
+# GroundWork setup. Safe to re-run. README "What setup changes" lists every file it touches.
 #
-#   ./bootstrap.sh            link my skills, install global CLAUDE.md block, add `newproject`
-#   ./bootstrap.sh --core        also install the vetted third-party core skills (skills/shop/catalog.md, section 0)
-#   ./bootstrap.sh --impeccable  with --core: use Impeccable instead of frontend-design (see its flag in the catalog)
-#   ./bootstrap.sh --hook        also add the session-start hook (kickoff nudge, and lean mode if on in config.sh)
+#   ./bootstrap.sh               link GroundWork's skills, add the global CLAUDE.md block, add `newproject`
+#   ./bootstrap.sh --core        also install the pinned third-party core skills (skills.lock)
+#   ./bootstrap.sh --impeccable  with --core: Impeccable instead of frontend-design
+#   ./bootstrap.sh --hook        also add the session-start hook to ~/.claude/settings.json
 #   ./bootstrap.sh --all         --core and --hook
+#   ./bootstrap.sh --diff-lock   show what changed upstream since each pinned skill (changes nothing)
+#   ./bootstrap.sh --uninstall   remove everything GroundWork added
 
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_DIR="$HOME/.claude"
 SKILLS_DIR="$CLAUDE_DIR/skills"
+HOOK_LINK="$CLAUDE_DIR/hooks/groundwork-session-start.sh"
 BIN_DIR="$HOME/.local/bin"
+SKILLS_CLI="skills@1.11.0"
 START="<!-- groundwork:start -->"
 END="<!-- groundwork:end -->"
 
-want_core=false
-want_hook=false
-want_impeccable=false
+want_core=false want_hook=false want_impeccable=false mode=install
 for arg in "$@"; do
   case "$arg" in
     --core) want_core=true ;;
     --hook) want_hook=true ;;
     --impeccable) want_impeccable=true ;;
     --all) want_core=true; want_hook=true ;;
-    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
-    *) echo "Unknown option: $arg" >&2; exit 1 ;;
+    --diff-lock) mode='diff' ;;
+    --uninstall) mode=uninstall ;;
+    -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
+    *) echo "Unknown option: $arg (see ./bootstrap.sh --help)" >&2; exit 1 ;;
   esac
 done
-
-say() { printf '\033[1m%s\033[0m\n' "$*"; }
-ok()  { printf '  \033[32m✓\033[0m %s\n' "$*"; }
-skip(){ printf '  \033[33m–\033[0m %s\n' "$*"; }
-
-say "1. Linking my skills into $SKILLS_DIR"
-mkdir -p "$SKILLS_DIR"
-for skill in "$REPO"/skills/*/; do
-  name="$(basename "$skill")"
-  dest="$SKILLS_DIR/$name"
-  if [ -e "$dest" ] && [ ! -L "$dest" ]; then
-    skip "$name: a real folder already exists there, left alone"
-    continue
-  fi
-  ln -sfn "${skill%/}" "$dest"
-  ok "$name"
-done
-
-say "2. Global instructions in $CLAUDE_DIR/CLAUDE.md"
-target="$CLAUDE_DIR/CLAUDE.md"
-touch "$target"
-block="$(printf '%s\n%s\n%s' "$START" "$(cat "$REPO/CLAUDE.global.md")" "$END")"
-if grep -qF "$START" "$target"; then
-  cp "$target" "$target.bak"
-  # Replace the existing block, keep everything else.
-  awk -v start="$START" -v end="$END" -v file="$REPO/CLAUDE.global.md" '
-    $0 == start { print; while ((getline line < file) > 0) print line; skipping = 1; next }
-    $0 == end   { skipping = 0 }
-    !skipping   { print }
-  ' "$target.bak" > "$target"
-  ok "updated block (backup: CLAUDE.md.bak)"
-else
-  [ -s "$target" ] && printf '\n' >> "$target"
-  printf '%s\n' "$block" >> "$target"
-  ok "added block"
+if $want_impeccable && ! $want_core; then
+  echo "--impeccable only works together with --core." >&2; exit 1
 fi
 
-say "3. newproject command in $BIN_DIR"
+say()  { printf '\033[1m%s\033[0m\n' "$*"; }
+ok()   { printf '  \033[32m✓\033[0m %s\n' "$*"; }
+skip() { printf '  \033[33m–\033[0m %s\n' "$*"; }
+warn() { printf '  \033[31m!\033[0m %s\n' "$*"; }
+
+# True if $1 is a symlink that points into this repo.
+links_into_repo() { [ -L "$1" ] && case "$(readlink "$1")" in "$REPO"/*) return 0 ;; esac; return 1; }
+
+# Back up a file: the very first copy is kept forever as .pre-groundwork, the latest as .bak.
+backup() {
+  [ -f "$1" ] || return 0
+  [ -f "$1.pre-groundwork" ] || cp "$1" "$1.pre-groundwork"
+  cp "$1" "$1.bak"
+}
+
+# Prints the global block: shared rules, plus personal.md if you made one.
+global_block() {
+  cat "$REPO/CLAUDE.global.md"
+  if [ -f "$REPO/personal.md" ]; then printf '\n'; cat "$REPO/personal.md"; fi
+}
+
+# Rewrites (or removes, with $2=remove) the marker block in ~/.claude/CLAUDE.md.
+# Refuses to touch the file unless it has zero or exactly one well-formed pair of markers.
+update_claude_md() {
+  local target="$CLAUDE_DIR/CLAUDE.md" action="${1:-write}" starts ends tmp
+  mkdir -p "$CLAUDE_DIR"; touch "$target"
+  starts=$(tr -d '\r' < "$target" | grep -cxF "$START" || true)
+  ends=$(tr -d '\r' < "$target" | grep -cxF "$END" || true)
+  tmp="$(mktemp)"
+  if [ "$starts" = 1 ] && [ "$ends" = 1 ]; then
+    backup "$target"
+    global_block > "$tmp.block"
+    tr -d '\r' < "$target" | awk -v start="$START" -v end="$END" -v file="$tmp.block" -v act="$action" '
+      $0 == start { if (act == "write") { print; while ((getline l < file) > 0) print l; close(file) } skip = 1; next }
+      $0 == end   { skip = 0; if (act == "write") print; next }
+      !skip' > "$tmp"
+    mv "$tmp" "$target"; rm -f "$tmp.block"
+    [ "$action" = write ] && ok "updated GroundWork block" || ok "removed GroundWork block"
+  elif [ "$starts" = 0 ] && [ "$ends" = 0 ]; then
+    rm -f "$tmp"
+    if [ "$action" = write ]; then
+      backup "$target"
+      [ -s "$target" ] && printf '\n' >> "$target"
+      { echo "$START"; global_block; echo "$END"; } >> "$target"
+      ok "added GroundWork block"
+    else
+      skip "no GroundWork block found"
+    fi
+  else
+    rm -f "$tmp"
+    warn "$target has $starts start and $ends end GroundWork markers. Fix them by hand; nothing changed."
+    return 1
+  fi
+}
+
+# Adds or removes our SessionStart entry in settings.json. $1 = add | remove
+update_settings() {
+  command -v node >/dev/null || { warn "Node.js not found, so settings.json wasn't changed. Install Node.js, then re-run."; return 1; }
+  local settings="$CLAUDE_DIR/settings.json"
+  [ "$1" = add ] && backup "$settings"
+  ACTION="$1" SETTINGS="$settings" REPO="$REPO" node -e '
+    const fs = require("fs"), path = process.env.SETTINGS, repo = process.env.REPO;
+    let s = {};
+    if (fs.existsSync(path)) {
+      try { s = JSON.parse(fs.readFileSync(path, "utf8") || "{}") || {}; }
+      catch (e) { console.error("  ! " + path + " is not valid JSON, so it was left alone: " + e.message); process.exit(1); }
+    }
+    if (typeof s !== "object" || Array.isArray(s)) { console.error("  ! settings.json is not a JSON object; left alone."); process.exit(1); }
+    s.hooks = s.hooks || {};
+    const groups = Array.isArray(s.hooks.SessionStart) ? s.hooks.SessionStart : [];
+    const ours = h => h && typeof h.command === "string" &&
+      (h.command.includes("groundwork-session-start.sh") || h.command.includes(repo + "/hooks/session-start.sh"));
+    const kept = groups.map(g => ({ ...g, hooks: (g.hooks || []).filter(h => !ours(h)) })).filter(g => g.hooks.length);
+    if (process.env.ACTION === "add") kept.push({ matcher: "startup|resume|clear|compact",
+      hooks: [{ type: "command", command: "\"$HOME/.claude/hooks/groundwork-session-start.sh\"" }] });
+    if (kept.length) s.hooks.SessionStart = kept; else delete s.hooks.SessionStart;
+    if (!Object.keys(s.hooks).length) delete s.hooks;
+    fs.writeFileSync(path, JSON.stringify(s, null, 2) + "\n");
+  '
+}
+
+link_skills() {
+  mkdir -p "$SKILLS_DIR"
+  local skill name dest
+  for skill in "$REPO"/skills/*/; do
+    name="$(basename "$skill")"; dest="$SKILLS_DIR/$name"
+    if [ -e "$dest" ] || [ -L "$dest" ]; then
+      if ! links_into_repo "$dest"; then skip "$name: something else is already installed there, left alone"; continue; fi
+    fi
+    ln -sfn "${skill%/}" "$dest"; ok "$name"
+  done
+  # Prune links to skills that no longer exist in the repo.
+  for dest in "$SKILLS_DIR"/*; do
+    if links_into_repo "$dest" && [ ! -e "$dest" ]; then rm -f "$dest"; ok "removed stale link $(basename "$dest")"; fi
+  done
+}
+
+install_core() {
+  command -v npx >/dev/null || { warn "npx not found. Install Node.js first."; return 1; }
+  local log failed=0 kind repo skill sha
+  log="$(mktemp -t groundwork-core.XXXXXX)"
+  install_one() {  # repo skill sha
+    if npx -y "$SKILLS_CLI" add "$1@$3" -s "$2" -g -a claude-code -y </dev/null >>"$log" 2>&1; then
+      ok "$2  ($1 @ ${3:0:7})"
+    else
+      failed=$((failed + 1)); warn "$2 failed: $(grep -v '^\s*$' "$log" | tail -1)"
+    fi
+  }
+  remove_global() { npx -y "$SKILLS_CLI" remove "$1" -g -a claude-code -y </dev/null >>"$log" 2>&1; }
+
+  while read -r kind repo skill sha; do
+    case "$kind" in ''|\#*) continue ;; esac
+    case "$kind" in
+      design)
+        if [ "$skill" = impeccable ]; then
+          $want_impeccable && install_one "$repo" "$skill" "$sha"
+        elif $want_impeccable; then
+          [ -e "$SKILLS_DIR/$skill" ] && remove_global "$skill" && ok "removed $skill (Impeccable replaces it)"
+        elif [ -e "$SKILLS_DIR/impeccable" ]; then
+          skip "$skill skipped: Impeccable is installed (never both)"
+        else
+          install_one "$repo" "$skill" "$sha"
+        fi ;;
+      needs-ast-grep)
+        if command -v ast-grep >/dev/null; then install_one "$repo" "$skill" "$sha"
+        else skip "$skill skipped: install the CLI first (brew install ast-grep), then re-run"; fi ;;
+      *) install_one "$kind" "$repo" "$skill" ;;   # plain line: repo skill sha
+    esac
+  done < "$REPO/skills.lock"
+
+  if grep -qiE 'audit|warn|risk' "$log"; then
+    echo; say "  Installer warnings (read these):"
+    grep -iE 'audit|warn|risk' "$log" | grep -v 'Review skills before use' | sed 's/^/    /' | sort -u || true
+  fi
+  echo "  Full install log: $log"
+  [ "$failed" -eq 0 ] || { warn "$failed skill(s) failed to install."; return 1; }
+}
+
+diff_lock() {
+  say "Upstream changes since each pin (open a link to review before bumping skills.lock)"
+  local seen="" kind repo skill sha head
+  while read -r kind repo skill sha; do
+    case "$kind" in ''|\#*) continue ;; design|needs-ast-grep) ;; *) sha="$skill"; skill="$repo"; repo="$kind" ;; esac
+    case " $seen " in *" $repo@$sha "*) continue ;; esac
+    seen="$seen $repo@$sha"
+    head="$(git ls-remote "https://github.com/$repo" HEAD 2>/dev/null | cut -f1)"
+    if [ -z "$head" ]; then warn "$repo: couldn't reach GitHub"
+    elif [ "$head" = "$sha" ]; then ok "$repo: up to date"
+    else skip "$repo: https://github.com/$repo/compare/${sha:0:12}...${head:0:12}"; fi
+  done < "$REPO/skills.lock"
+}
+
+uninstall() {
+  say "Removing GroundWork"
+  local dest names=""
+  for dest in "$SKILLS_DIR"/*; do
+    if links_into_repo "$dest"; then rm -f "$dest"; ok "skill link $(basename "$dest")"; fi
+  done
+  links_into_repo "$BIN_DIR/newproject" && rm -f "$BIN_DIR/newproject" && ok "newproject"
+  [ -L "$HOOK_LINK" ] && rm -f "$HOOK_LINK" && ok "hook link"
+  update_claude_md remove || true
+  [ -f "$CLAUDE_DIR/settings.json" ] && update_settings remove && ok "session-start hook entry"
+  names="$(grep -vE '^\s*(#|$)' "$REPO/skills.lock" | awk '{ print ($1 == "design" || $1 == "needs-ast-grep") ? $3 : $2 }' | tr '\n' ' ')"
+  echo
+  echo "Third-party skills were left in place. To remove them too:"
+  echo "  npx $SKILLS_CLI remove $names-g -a claude-code"
+  echo "Your original files are saved as *.pre-groundwork in $CLAUDE_DIR."
+}
+
+case "$mode" in
+  diff) diff_lock; exit 0 ;;
+  uninstall) uninstall; exit 0 ;;
+esac
+
+status=0
+
+say "1. GroundWork skills → $SKILLS_DIR"
+link_skills
+
+say "2. Global instructions → $CLAUDE_DIR/CLAUDE.md"
+update_claude_md write || status=1
+
+say "3. newproject command → $BIN_DIR"
 mkdir -p "$BIN_DIR"
 chmod +x "$REPO/bin/newproject" "$REPO/hooks/session-start.sh"
-ln -sfn "$REPO/bin/newproject" "$BIN_DIR/newproject"
-ok "newproject"
+if [ -e "$BIN_DIR/newproject" ] && ! links_into_repo "$BIN_DIR/newproject"; then
+  skip "something else is already at $BIN_DIR/newproject, left alone"
+else
+  ln -sfn "$REPO/bin/newproject" "$BIN_DIR/newproject"; ok "newproject"
+fi
 case ":$PATH:" in
   *":$BIN_DIR:"*) ;;
-  *) skip "$BIN_DIR is not on your PATH. Add this to ~/.zshrc:  export PATH=\"\$HOME/.local/bin:\$PATH\"" ;;
+  *) skip "$BIN_DIR is not on your PATH. Add to ~/.zshrc:  export PATH=\"\$HOME/.local/bin:\$PATH\"" ;;
 esac
 
 if $want_core; then
-  say "4. Core third-party skills (global)"
-  command -v npx >/dev/null || { echo "npx not found. Install Node.js first." >&2; exit 1; }
-  install_skill() {  # repo skill
-    # </dev/null keeps npx from swallowing the caller's stdin.
-    if npx -y skills add "$1" -s "$2" -g -a claude-code -y </dev/null >/dev/null 2>&1; then
-      ok "$2  ($1)"
-    else
-      skip "$2 failed. Try: npx skills add $1 -s $2 -g -a claude-code"
-    fi
-  }
-  while read -r repo skill; do
-    [ -z "$repo" ] && continue
-    install_skill "$repo" "$skill"
-  done <<'EOF'
-mattpocock/skills codebase-design
-mattpocock/skills tdd
-mattpocock/skills domain-modeling
-obra/superpowers systematic-debugging
-obra/superpowers verification-before-completion
-anthropics/claude-plugins-official claude-md-improver
-vercel-labs/agent-skills web-design-guidelines
-emilkowalski/skills emil-design-eng
-backnotprop/pstack reframe
-backnotprop/pstack sharpen
-backnotprop/pstack unslop
-backnotprop/pstack create-verification-skill
-backnotprop/pstack maintain-verification-skill
-EOF
-
-  if $want_impeccable; then
-    install_skill pbakaus/impeccable impeccable
-    if [ -e "$SKILLS_DIR/frontend-design" ]; then
-      npx -y skills remove frontend-design -g -a claude-code -y </dev/null >/dev/null 2>&1 \
-        && ok "removed frontend-design (Impeccable replaces it)" \
-        || skip "remove frontend-design yourself: npx skills remove frontend-design -g"
-    fi
-  elif [ -e "$SKILLS_DIR/impeccable" ]; then
-    skip "impeccable is installed, so frontend-design was skipped (never both)"
-  else
-    install_skill anthropics/skills frontend-design
-  fi
-
-  if command -v ast-grep >/dev/null; then
-    install_skill ast-grep/agent-skill ast-grep-outline
-  else
-    skip "ast-grep-outline skipped: install the CLI first (brew install ast-grep), then re-run"
-  fi
+  say "4. Core third-party skills, pinned by skills.lock"
+  install_core || status=1
 fi
 
 if $want_hook; then
-  say "5. Session-start hook in $CLAUDE_DIR/settings.json"
-  command -v node >/dev/null || { echo "node not found. Install Node.js first." >&2; exit 1; }
-  settings="$CLAUDE_DIR/settings.json"
-  [ -f "$settings" ] && cp "$settings" "$settings.bak"
-  HOOK_CMD="$REPO/hooks/session-start.sh" SETTINGS="$settings" node -e '
-    const fs = require("fs");
-    const path = process.env.SETTINGS, cmd = process.env.HOOK_CMD;
-    const s = fs.existsSync(path) ? JSON.parse(fs.readFileSync(path, "utf8") || "{}") : {};
-    s.hooks ??= {};
-    s.hooks.SessionStart ??= [];
-    const matcher = "startup|resume|clear|compact";
-    const group = s.hooks.SessionStart.find(g => (g.hooks || []).some(h => h.command === cmd));
-    if (!group) s.hooks.SessionStart.push({ matcher, hooks: [{ type: "command", command: cmd }] });
-    else group.matcher = matcher;
-    fs.writeFileSync(path, JSON.stringify(s, null, 2) + "\n");
-    console.log(group ? "  – hook already present (matcher refreshed)" : "  \u001b[32m✓\u001b[0m hook added (backup: settings.json.bak)");
-  '
+  say "5. Session-start hook → $CLAUDE_DIR/settings.json"
+  mkdir -p "$(dirname "$HOOK_LINK")"
+  ln -sfn "$REPO/hooks/session-start.sh" "$HOOK_LINK"
+  if update_settings add; then ok "hook entry (runs $HOOK_LINK)"; else status=1; fi
 fi
 
 echo
-say "Done. Start something:  newproject <name>"
+if [ "$status" -eq 0 ]; then say "Done. Start something:  newproject <name>   (or open a folder in Claude and type /kickoff)"
+else say "Finished with problems; see the ! lines above."; fi
+exit "$status"

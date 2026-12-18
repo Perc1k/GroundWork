@@ -1,53 +1,81 @@
 #!/usr/bin/env bash
-# newproject <name> [--github]
+# newproject <name> [--github] [--code]
 #
-# Creates a project folder, initializes git, and opens Claude Code straight into /kickoff.
-# --github also creates a private repo on your personal account (never pushes).
+# Creates a project folder, initializes git, and starts Claude Code in /kickoff.
+#   --github  also create a private GitHub repo under GITHUB_USER (config.local.sh). Never pushes.
+#   --code    open the folder in VS Code instead of starting Claude in the terminal.
 
 set -euo pipefail
 
-SELF="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || python3 -c 'import os,sys;print(os.path.realpath(sys.argv[1]))' "${BASH_SOURCE[0]}")"
-REPO="$(cd "$(dirname "$SELF")/.." && pwd)"
+# Resolve this script through its ~/.local/bin symlink (no readlink -f on old macOS).
+self="${BASH_SOURCE[0]}"
+while [ -L "$self" ]; do
+  target="$(readlink "$self")"
+  case "$target" in /*) self="$target" ;; *) self="$(dirname "$self")/$target" ;; esac
+done
+REPO="$(cd "$(dirname "$self")/.." && pwd)"
+
+PROJECTS_DIR="" GITHUB_USER=""
 # shellcheck source=../config.sh
 source "$REPO/config.sh"
+# shellcheck disable=SC1091
+[ -f "$REPO/config.local.sh" ] && source "$REPO/config.local.sh"
+: "${PROJECTS_DIR:=$HOME/Developer}"
+PROJECTS_DIR="${PROJECTS_DIR/#\~/$HOME}"
 
-name="${1:-}"
-github=false
-[ "${2:-}" = "--github" ] && github=true
-
-if [ -z "$name" ] || [[ "$name" == -* ]]; then
-  echo "Usage: newproject <name> [--github]" >&2
-  exit 1
-fi
+usage() { echo "Usage: newproject <name> [--github] [--code]" >&2; exit 1; }
+name="" github=false code=false
+for arg in "$@"; do
+  case "$arg" in
+    --github) github=true ;;
+    --code) code=true ;;
+    -*) echo "Unknown option: $arg" >&2; usage ;;
+    *) [ -z "$name" ] && name="$arg" || usage ;;
+  esac
+done
+[ -n "$name" ] || usage
 if [[ ! "$name" =~ ^[A-Za-z0-9._-]+$ ]]; then
-  echo "Use letters, numbers, dots, dashes or underscores in the name." >&2
-  exit 1
+  echo "Use letters, numbers, dots, dashes or underscores in the name." >&2; exit 1
 fi
 
+# Every check happens before anything is created.
+command -v git >/dev/null || { echo "git not found. Install it with: xcode-select --install" >&2; exit 1; }
 dir="$PROJECTS_DIR/$name"
 if [ -e "$dir" ]; then
-  echo "$dir already exists. Open it with: cd \"$dir\" && claude \"/kickoff\"" >&2
-  exit 1
+  echo "$dir already exists. Open it and type /kickoff in Claude." >&2; exit 1
 fi
-
 if $github; then
   command -v gh >/dev/null || { echo "GitHub CLI not found. Install with: brew install gh" >&2; exit 1; }
+  if [ -z "$GITHUB_USER" ]; then
+    echo "Set GITHUB_USER in config.local.sh first (copy config.local.example.sh)." >&2; exit 1
+  fi
   login="$(gh api user -q .login 2>/dev/null || true)"
-  if [ "$login" != "$GITHUB_USER" ]; then
-    echo "gh is signed in as '${login:-nobody}', not $GITHUB_USER. Run: gh auth switch  (or gh auth login)" >&2
-    exit 1
+  lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+  if [ "$(lower "$login")" != "$(lower "$GITHUB_USER")" ]; then
+    echo "gh is signed in as '${login:-nobody}', not $GITHUB_USER. Run: gh auth switch  (or gh auth login)" >&2; exit 1
+  fi
+  if gh repo view "$GITHUB_USER/$name" >/dev/null 2>&1; then
+    echo "github.com/$GITHUB_USER/$name already exists." >&2; exit 1
   fi
 fi
 
 mkdir -p "$dir"
+trap 'rm -rf "$dir"; echo "Setup failed, so $dir was removed." >&2' ERR
 cd "$dir"
-git init -q -b main
-echo "Created $dir"
-
+git init -q
+git symbolic-ref HEAD refs/heads/main
 if $github; then
   gh repo create "$GITHUB_USER/$name" --private --source=. --remote=origin >/dev/null
   echo "Created private repo github.com/$GITHUB_USER/$name (nothing pushed yet)"
 fi
+trap - ERR
+echo "Created $dir"
 
+if $code; then
+  command -v code >/dev/null || { echo "VS Code's 'code' command isn't on PATH. Open $dir in VS Code and type /kickoff."; exit 0; }
+  code "$dir"
+  echo "Opened in VS Code. In the Claude panel, type /kickoff."
+  exit 0
+fi
 command -v claude >/dev/null || { echo "Claude Code not found. Then run: cd \"$dir\" && claude \"/kickoff\""; exit 0; }
 exec claude "/kickoff"

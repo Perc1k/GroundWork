@@ -1,0 +1,29 @@
+# GroundWork core skills, pinned to the commit that was reviewed.
+# Format: <owner/repo> <skill> <commit sha>
+# bootstrap.sh --core installs exactly these. To update one, read what changed first:
+#   ./bootstrap.sh --diff-lock      (prints upstream commits since each pin)
+# then edit the sha here and note it in CHANGELOG.md.
+# Reviewed 2026-12-18. reframe, sharpen, unslop come from the official cursor/plugins (Lauren Tan).
+# The two verification skills come from backnotprop/pstack, a mirror that adapts them to write
+# Claude Code skill folders instead of .cursor/skills. Research and review notes: research/
+
+mattpocock/skills codebase-design 61703f8f71d668e40369940cc95e0d758d02e67b
+mattpocock/skills tdd 61703f8f71d668e40369940cc95e0d758d02e67b
+mattpocock/skills domain-modeling 61703f8f71d668e40369940cc95e0d758d02e67b
+obra/superpowers systematic-debugging 522986dabe61efd8bee711a6ffe30df679cf6195
+obra/superpowers verification-before-completion 522986dabe61efd8bee711a6ffe30df679cf6195
+anthropics/claude-plugins-official claude-md-improver 03ee161f621d745fa84a4b88e935cebdbf446fd3
+vercel-labs/agent-skills web-design-guidelines 18e8440f8e9eebe072fe1617bf19af957e942a97
+emilkowalski/skills emil-design-eng 82d613b20ae1ef6e8c1951232d8f8edabf784f95
+cursor/plugins reframe 6ddd43568b1b1629fa4a51a7e834324e8fae88eb
+cursor/plugins sharpen 6ddd43568b1b1629fa4a51a7e834324e8fae88eb
+cursor/plugins unslop 6ddd43568b1b1629fa4a51a7e834324e8fae88eb
+backnotprop/pstack create-verification-skill 1f97edcf43e2d2543275c28e09700e85f2a3a941
+backnotprop/pstack maintain-verification-skill 1f97edcf43e2d2543275c28e09700e85f2a3a941
+
+# Design base: exactly one of these. --impeccable picks the second.
+design anthropics/skills frontend-design c82f95bc9d46711013adb11f692bcd915f559ce0
+design pbakaus/impeccable impeccable e27f603ee6259fd7a7bc1429b9006a1bb3f16bca
+
+# Installed only if the ast-grep CLI is present.
+needs-ast-grep ast-grep/agent-skill ast-grep-outline eeaf83b410a230308f611dccdb8c701c1c667e20

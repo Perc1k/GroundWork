@@ -5,7 +5,7 @@
 ## Why it exists
 <The problem, in the user's words. Why now, why this.>
 
-## The fun part
+## The valuable part
 <The single thing that makes this worth building. It gets built first.>
 
 ## v1: done means
@@ -17,7 +17,7 @@
 
 ## Experience
 - **Key flows:** <the 2 or 3 journeys that matter>
-- **Feel:** <interaction and visual direction, references>
+- **Feel:** <interaction and visual direction, references> (details in DESIGN.md)
 - **Copy voice:** <how the product talks>
 
 ## Stack
@@ -28,18 +28,18 @@
 | Hosting / deploy | | |
 | Testing | | |
 
-## Quality bar
-<prototype | portfolio | production>. <Tests, accessibility, performance targets.>
+## Quality bar and verification depth
+<prototype | portfolio | production>. <What that means here: tests, accessibility, performance targets.>
 
 ## Working agreement
 - <How much the agent decides alone>
 - <Always / never rules>
 
 ## Vocabulary
-<Domain terms learned during kickoff, one line each. Use these words in prompts.>
+Domain terms live in `GLOSSARY.md`.
 
-## Decision log
-- <YYYY-MM-DD>: <decision> (<why>)
+## Key decisions
+- <YYYY-MM-DD>: <decision> (<why>). Larger, hard-to-reverse decisions get an ADR in `docs/adr/`.
 
 ## Skills loadout
 <Filled in by /shop: skill, why it's here.>

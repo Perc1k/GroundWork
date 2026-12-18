@@ -1,50 +1,52 @@
 ---
 name: retrofit
-description: Bring GroundWork into a project that's already underway, without the kickoff interview. Use when the user types /retrofit, or asks to "set this project up properly", "add skills to this project" or "what am I missing" in an existing codebase. Reads the code instead of grilling, fixes the project's CLAUDE.md, and shops for skills the project is missing.
+description: Sets up an existing, already-underway codebase for Claude Code without an interview. Reads the code, git history and any agent rule files, fixes or creates the project CLAUDE.md, finds gaps in tests and tooling, then hands off to the shop skill. Use when the user asks to set up, onboard or improve an existing repo for Claude. Not for empty folders (use kickoff) or for choosing skills alone (use shop).
 ---
 
 # Retrofit
 
-Kickoff is for blank folders. Retrofit is for the big project already in flight: learn it from the code, ask almost nothing, and leave it better set up than you found it.
+Kickoff is for blank folders. Retrofit is for the project already in flight: learn it from the code, ask almost nothing, and leave it better set up than you found it.
 
 ## 1. Read the project, not the user
 
-Gather everything in one pass before asking anything:
+Gather everything in one pass, narrowly:
 
-- `README`, `CLAUDE.md` / `AGENTS.md`, `PROJECT_BRIEF.md`, `DESIGN.md`, `docs/`.
-- Package manifests and lockfiles (stack, versions, scripts), config files (tsconfig, tailwind, components.json, prisma, wrangler, supabase).
-- Top-level structure, and the entry points it implies.
-- `git log --oneline -40` and `git log --stat -10` for what's actively changing, and where the "fix" commits cluster.
-- What already exists for proof: test runner and test count, typecheck, lint, CI config, e2e setup.
-- Skills already present: `.claude/skills/` and `~/.claude/skills/`.
+- Agent guidance of every kind: `CLAUDE.md`, `.claude/CLAUDE.md`, `AGENTS.md`, `.cursor/rules/`, `.github/copilot-instructions.md`, `.windsurfrules`. Also `README`, `PROJECT_BRIEF.md`, `DESIGN.md`. For `docs/`, list it and open only the index.
+- Manifests, lockfiles and config (tsconfig, tailwind, components.json, prisma, drizzle, wrangler, supabase).
+- Top-level structure and the entry points it implies.
+- `git log --oneline -40`, and `git log --stat -10 | head -80`, for what's changing and where fix commits cluster.
+- Proof that exists today: test runner and test count, typecheck, lint, CI, end-to-end setup.
+- Skills already available: your available-skills list, plus `.claude/skills/`.
 
-Then summarize back in 5 to 8 lines: what this is, the stack, what's in motion, what's solid, and where the gaps are (for example: "no tests on the pricing logic", "CLAUDE.md lists commands that no longer exist", "UI has no design system").
+Summarize in 5 to 8 lines: what this is, the stack, what's in motion, what's solid, and the gaps (for example "no tests on pricing logic", "CLAUDE.md lists commands that no longer exist").
 
-## 2. Ask at most two questions
+## 2. Ask at most three questions
 
-Use the ask-question tool with options and a recommended answer:
+With the `AskUserQuestion` tool, each with options and a recommendation:
 
-1. "What's bugging you most right now?" Offer options drawn from the gaps you found.
-2. Only if it changes the plan: "What's next on the roadmap?"
+1. "What's bugging you most right now?" Options drawn from the gaps you found.
+2. "Is this repo shared with a team?" If yes: changes go to the team (commit `CLAUDE.md` and `.claude/skills/`) or stay personal (`CLAUDE.local.md` and personal skills, uncommitted)?
+3. Only if it changes the plan: "What's next on the roadmap?"
 
-Skip both if the user already said.
+Skip any the user already answered.
 
 ## 3. Fix the agent's memory
 
-- No `CLAUDE.md`? Write one from the kickoff template (`../kickoff/claude-project-template.md`), filled from what you read. Keep it under about 80 lines.
-- `CLAUDE.md` exists? Run `claude-md-improver` if it's installed (report first, edits only after approval). Otherwise check every command and path in it against reality and propose fixes as a diff.
-- Next.js project: prefer the version-matched docs Next generates (`next dev` on 16.3+, or `npx @next/codemod@canary agents-md`) over any Next skill. Ask before running the codemod.
+- If the repo uses `AGENTS.md`, edit that and keep `CLAUDE.md` as a one-line `@AGENTS.md` import. Don't create a parallel file.
+- No guidance file at all: write one from `claude-project-template.md` (next to this file), filled from what you read. Only include lines about `PROJECT_BRIEF.md` or the `craft` skill if they exist for everyone who uses the repo.
+- A guidance file exists: if `claude-md-improver` is installed, run it on the root file only, with a budget of about 80 lines, so every addition comes with a cut. Report first, edit after approval. Otherwise check every command and path against reality and propose fixes as a diff.
+- Next.js: follow the Next.js note in `catalog.md` (next to this file). Ask before running anything.
 
-Don't write `PROJECT_BRIEF.md` unless the user wants one. If they do, fill it from the code and the answers above, and mark guesses as guesses.
+Don't write `PROJECT_BRIEF.md` unless the user wants one. If they do, fill it from the code and mark guesses as guesses.
 
-## 4. Shop
+## 4. Leave a proof loop
 
-Run the `shop` skill. With no brief, use your summary and the user's answers as the shopping list, and weight the gaps you found most heavily. Shop's usual rules apply: catalog first, vetted, at most 8, installed only after approval.
+If the project can't prove it works with one command, propose the smallest fix: a test or typecheck script, or `/create-verification-skill` if installed (slash-only: ask the user to type it). Use the verification depths in `catalog.md` to size it. Propose, then wait.
 
-## 5. Leave a proof loop
+## 5. Shop
 
-If the project can't prove it works with one command, propose the smallest fix: a test script, a typecheck script, or `/create-verification-skill` if pstack is installed (slash-only, so ask the user to type it). Don't build test suites nobody asked for. Propose, then wait.
+Run the `shop` skill. With no brief, your summary and the user's answers are the shopping list; weight the gaps most heavily.
 
 ## Finish
 
-Report what changed (CLAUDE.md edits, skills installed) and the single most valuable next step for this project.
+Report what changed (guidance file edits, skills installed, where) and the single most valuable next step.

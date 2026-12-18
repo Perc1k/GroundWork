@@ -1,2 +1,5 @@
 .DS_Store
 *.bak
+# Personal settings: copy the .example files and edit.
+config.local.sh
+personal.md

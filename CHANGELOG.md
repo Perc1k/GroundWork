@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes. Versions follow [semver](https://semver.org): a new major version means setup changes in a way you have to act on.
+
+## [0.1.0] - 2026-12-18
+
+First release for sharing, after an independent review by six reviewers (`research/reviews/`).
+
+### Added
+- `/retrofit` for projects already underway, and `/shop refresh`.
+- A six-bucket catalog backed by research reports, plus `research/0-core.md` for the global core and `research/7-gstack.md`.
+- Verification organized by stage (pre-production, deploy, release, post-release, after Cindy Sridharan's taxonomy) with a ladder per quality bar that kickoff writes into a `## Verification` block in `CLAUDE.md`. New situational skills: Sentry's error-to-regression-test set, Grafana k6, Vercel CLI and flags, LaunchDarkly rollouts, Trail of Bits semgrep (`research/8-verification-stages.md`).
+- `craft` requires regression tests that fail before a fix, pass with it, and fail again on revert.
+- `skills.lock`: every core skill pinned to the commit that was reviewed. `./bootstrap.sh --diff-lock` shows upstream changes.
+- `./bootstrap.sh --uninstall`.
+- `config.local.sh` and `personal.md` (git-ignored) for personal settings, with `.example` templates.
+- `newproject --code` to open the new project in VS Code.
+- Optional lean mode (JetBrains' token-saving rules, vendored under MIT with its license).
+- `tests/run.sh`, GitHub Actions CI on Linux and macOS (including stock bash 3.2), `SECURITY.md`, `CONTRIBUTING.md`.
+
+### Fixed
+- `CLAUDE.md` merge could delete content after a missing end marker, and missed blocks in files with Windows line endings. It now refuses unless the markers are well formed, and keeps the original as `*.pre-groundwork`.
+- Kickoff ran `/shop` before `CLAUDE.md` existed, and wrote files before scaffolding, so generators refused the folder.
+- The session hook broke on paths with spaces and left dead entries when the repo moved. It now runs through a stable, quoted path.
+- The hook offered `/kickoff` in existing repos, the GroundWork repo itself, and non-project folders.
+- `--core` hid installer warnings and reported success when installs failed.
+- `newproject` left a half-made folder when GitHub repo creation failed.
+
+### Changed
+- The global `CLAUDE.md` block is now neutral. Personal details moved to `personal.md`.
+- `reframe`, `sharpen` and `unslop` install from Lauren Tan's official `cursor/plugins`.
+- Catalog corrections: missing dependencies (evals suite, `grilling`), the Figma rate limit, web-design-guidelines rule count, evidence wording, and flags for Impeccable and `iterate-pr`.
+- The README is rewritten for colleagues: what setup changes, how to undo it, VS Code use, managed laptops.

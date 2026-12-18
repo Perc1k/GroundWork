@@ -1,0 +1,1 @@
+../kickoff/claude-project-template.md
