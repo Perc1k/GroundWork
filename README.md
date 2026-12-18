@@ -2,8 +2,6 @@
 
 My foundation for every project. One command starts a new idea, Claude grills me until the plan is solid, writes the brief, shops for the right skills, and only then writes code, to a bar with no slop.
 
-**My project launchpad: every new idea starts with a grilling, gets a written brief, shops for vetted agent skills, and ships code with no slop.**
-
 ```
 newproject my-idea
 ```
