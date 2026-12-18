@@ -5,7 +5,7 @@ All notable changes. Versions follow [semver](https://semver.org): a new major v
 ## [Unreleased]
 
 ### Added
-- `AGENTS.md`: tells coding agents GroundWork installs from its marketplace, with the exact commands, which install to recommend, and what to check on work machines.
+- `AGENTS.md`: lets coding agents offer GroundWork as an option (plugin install from its marketplace, clone and bootstrap, or just borrowing the catalog), installing nothing without the user's go-ahead.
 
 ## [0.3.0] - 2026-12-18
 

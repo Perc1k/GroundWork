@@ -32,7 +32,7 @@ There are two ways in. Pick one.
 /plugin install groundwork@perc1k
 ```
 
-Or, on Claude Code 2.1.275 and later, in one step: `/plugin install groundwork --marketplace Perc1k/GroundWork`. You can also ask your agent to install GroundWork: `AGENTS.md` tells it how.
+Or, on Claude Code 2.1.275 and later, in one step: `/plugin install groundwork --marketplace Perc1k/GroundWork`. Agents that read this repo will offer these options too (see `AGENTS.md`).
 
 You get `/groundwork:kickoff`, `/groundwork:retrofit`, `/groundwork:shop` and the `craft` quality bar. Namespacing means they never override a team's own skills of the same name. Plugins can't install global rules, third-party skills or hooks, so for those, also clone the repo and run `./bootstrap.sh --plugin` with any extras below.
 
