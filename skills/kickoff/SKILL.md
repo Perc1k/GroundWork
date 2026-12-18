@@ -45,6 +45,7 @@ Stop when remaining questions wouldn't change the plan, and say so.
 - **Idea still fuzzy?** If the user can't say what the valuable part is, do a short divergent pass first: restate it as one "How might we…" line, offer 3 to 5 genuinely different variations (simpler, inverted, for a different audience), and let them pick before grilling the details.
 - **Too big for one project?** If the idea bundles several independently useful capabilities, show a capability map (each capability, what it depends on, build order) and get v1 trimmed to the first one or two.
 - **Park, don't drop.** Good ideas that don't fit v1 go in the brief's "Deferred ideas" list, so the user can let go of them.
+- **Specialized domain?** If the project lives in a domain with rules a model wouldn't reliably know (insurance, healthcare, finance or legal rules, an in-house process or vocabulary), add a short domain pass before writing the brief. Pin down: the core terms and the words to avoid; how they relate ("a claim belongs to exactly one policy"); the rules that must always or never hold; and two or three edge cases that test those rules. These go in `GLOSSARY.md`. This is a lightweight ontology in plain markdown: grounding matters most where the model's training covers the domain least. Skip it for common app domains.
 
 If `/reframe` or `/sharpen` are installed and the domain is new to the user, offer them in one line before writing the brief (they're slash-only, so the user has to type them).
 

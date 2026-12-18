@@ -237,4 +237,6 @@ Read, not benchmarked. Packs bring their own workflow and overlap GroundWork: ch
 
 ## Watchlist
 
+**Only when the product itself is a knowledge graph or RDF/OWL data:** fabio-rovai `open-ontologies` (generate, validate and query ontologies with SHACL; needs its own MCP server built with `cargo install`) and Neo4j's ontology-builder skill approach. Not yet read at a pinned commit, so vet before installing. Not for ordinary apps: a project's domain model belongs in `GLOSSARY.md` (`domain-modeling`), and kickoff runs a deeper domain pass for specialized domains. **Skip "ontology" memory skills** (typed entity graphs triggered by "remember"): they duplicate Claude Code's built-in memory and GroundWork's learner, and bundle scripts.
+
 Re-check every few months: getsentry `review-loop` (best multi-agent review loop, too new), AccessLint (most rigorous a11y, low adoption), oaustegard `featuring` (only real feature-mapping skill, built for Claude.ai), `planning-with-files` (popular, very heavy hooks), Vercel `agent-browser` + `dogfood` (can't be audited at install), Paul Hudson `swift-testing-pro` / `swiftdata-pro`, Storybook `stories`, ponytail, michael-denyer/pstack-claude (unvetted pstack port), PactFlow drift-testing (best contract-test loop, low adoption, installs Prism globally), Trail of Bits mutation-testing, Grafana k6-perf-test-website.

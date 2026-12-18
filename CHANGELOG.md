@@ -2,6 +2,12 @@
 
 All notable changes. Versions follow [semver](https://semver.org): a new major version means setup changes in a way you have to act on.
 
+## [0.6.1] - 2026-12-18
+
+### Added
+- Kickoff runs a short domain pass for specialized domains (terms, relationships, rules that must always hold, edge cases into `GLOSSARY.md`): a lightweight ontology where grounding helps most.
+- Catalog: ontology and knowledge-graph tooling for projects whose product is a knowledge graph (on the watchlist until vetted), and why memory-style "ontology" skills are skipped.
+
 ## [0.6.0] - 2026-12-18
 
 ### Added
