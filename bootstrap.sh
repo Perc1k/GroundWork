@@ -140,7 +140,7 @@ link_skills() {
 link_agents() {
   mkdir -p "$AGENTS_DIR"
   local agent dest
-  for agent in "$REPO"/agents/*.md; do
+  for agent in "$REPO"/extras/agents/*.md; do
     dest="$AGENTS_DIR/$(basename "$agent")"
     if [ -e "$dest" ] && ! links_into_repo "$dest"; then
       skip "$(basename "$agent" .md): you already have your own, left alone"; continue
@@ -239,11 +239,11 @@ update_claude_md write || status=1
 
 say "3. newproject command → $BIN_DIR"
 mkdir -p "$BIN_DIR"
-chmod +x "$REPO/bin/newproject" "$REPO/hooks/session-start.sh"
+chmod +x "$REPO/scripts/newproject" "$REPO/hooks/session-start.sh"
 if [ -e "$BIN_DIR/newproject" ] && ! links_into_repo "$BIN_DIR/newproject"; then
   skip "something else is already at $BIN_DIR/newproject, left alone"
 else
-  ln -sfn "$REPO/bin/newproject" "$BIN_DIR/newproject"; ok "newproject"
+  ln -sfn "$REPO/scripts/newproject" "$BIN_DIR/newproject"; ok "newproject"
 fi
 case ":$PATH:" in
   *":$BIN_DIR:"*) ;;

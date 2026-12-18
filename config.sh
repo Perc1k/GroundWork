@@ -2,7 +2,7 @@
 # shellcheck disable=SC2034  # variables are read by the scripts that source this file
 # Shared GroundWork defaults. Don't put personal settings here:
 # copy config.local.example.sh to config.local.sh (git-ignored) and override there.
-# Sourced by bin/newproject and hooks/session-start.sh.
+# Sourced by scripts/newproject and hooks/session-start.sh.
 
 # Where `newproject` creates projects.
 PROJECTS_DIR="$HOME/Developer"

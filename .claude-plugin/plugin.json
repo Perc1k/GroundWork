@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "groundwork",
+  "displayName": "GroundWork",
+  "version": "0.3.0",
+  "description": "Project kickoff for Claude Code: an interview that writes the brief, a skill shopper with a vetted catalog pinned by commit, a code quality bar, and verification by stage.",
+  "author": {
+    "name": "Perc1k",
+    "url": "https://github.com/Perc1k"
+  },
+  "homepage": "https://github.com/Perc1k/GroundWork",
+  "repository": "https://github.com/Perc1k/GroundWork",
+  "license": "MIT",
+  "keywords": ["kickoff", "planning", "skills", "code-quality", "verification", "testing"]
+}

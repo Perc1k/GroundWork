@@ -6,7 +6,7 @@ GroundWork installs instructions that an AI agent follows with your permissions.
 
 | Command | Writes | Network |
 |---|---|---|
-| `./bootstrap.sh` | Symlinks in `~/.claude/skills/`, a marked block in `~/.claude/CLAUDE.md`, a symlink at `~/.local/bin/newproject` | None |
+| `./bootstrap.sh` | Symlinks in `~/.claude/skills/`, a marked block in `~/.claude/CLAUDE.md`, a symlink at `~/.local/scripts/newproject` | None |
 | `--core` | Third-party skill folders in `~/.claude/skills/` and the `skills` CLI's lockfile | npm (the `skills@1.11.0` CLI) and GitHub (the pinned skill commits) |
 | `--impeccable` | As `--core`; Impeccable later downloads a native engine to a cache in your home folder on first use | GitHub releases |
 | `--hook` | One `SessionStart` entry in `~/.claude/settings.json`, a symlink in `~/.claude/hooks/` | None. The hook prints static text and reads no project content. |

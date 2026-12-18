@@ -1,0 +1,15 @@
+{
+  "name": "perc1k",
+  "description": "GroundWork: project kickoff, a vetted skill catalog, and verification by stage for Claude Code",
+  "owner": {
+    "name": "Perc1k",
+    "url": "https://github.com/Perc1k"
+  },
+  "plugins": [
+    {
+      "name": "groundwork",
+      "source": "./",
+      "description": "Kickoff interview and brief, a skill shopper with a pinned, vetted catalog, a code quality bar, and verification by stage"
+    }
+  ]
+}

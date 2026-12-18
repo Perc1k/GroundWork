@@ -26,7 +26,7 @@ for link in "$REPO"/skills/*/*; do
 done
 
 echo "Subagents"
-for f in "$REPO"/agents/*.md; do
+for f in "$REPO"/extras/agents/*.md; do
   check "$(basename "$f") has name, description and model" bash -c "grep -q '^name: ' '$f' && grep -q '^description: ' '$f' && grep -q '^model: ' '$f'"
 done
 
@@ -94,8 +94,8 @@ check "no stdin: still exits 0" bash -c "HOME='$H' CLAUDE_PROJECT_DIR='$E' '$hoo
 check "path with spaces: hook runs" bash -c "S='$(mktemp -d)/My Projects'; mkdir -p \"\$S\"; echo '{\"source\":\"startup\"}' | HOME='$H' CLAUDE_PROJECT_DIR=\"\$S\" sh -c '\"$hook\"' | grep -q kickoff"
 
 echo "newproject"
-check "refuses bad names" bash -c "! HOME='$H' '$REPO/bin/newproject' 'bad name'"
-check "--github refused without GITHUB_USER" bash -c "! HOME='$H' PATH='/usr/bin:/bin' '$REPO/bin/newproject' gw-test --github"
+check "refuses bad names" bash -c "! HOME='$H' '$REPO/scripts/newproject' 'bad name'"
+check "--github refused without GITHUB_USER" bash -c "! HOME='$H' PATH='/usr/bin:/bin' '$REPO/scripts/newproject' gw-test --github"
 
 echo "Uninstall"
 check "uninstall succeeds" bootstrap "$H" --uninstall
