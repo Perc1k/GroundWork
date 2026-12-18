@@ -2,6 +2,16 @@
 
 All notable changes. Versions follow [semver](https://semver.org): a new major version means setup changes in a way you have to act on.
 
+## [0.8.0] - 2026-12-18
+
+### Changed
+- **`/checkup` is now `/tuneup`** (`/groundwork:tuneup` as a plugin). Claude Code's built-in `/doctor` uses `/checkup` as an alias, so with the clone-and-bootstrap install the two names clashed. Re-running `./bootstrap.sh` moves existing learner hooks to the new path; recorded data and decisions are kept. The weekly reminder now names the right command for each install type.
+
+### Added
+- Pointers to Claude Code's own checks, suggested and never started by GroundWork: `/doctor prompt-audit` for stale or contradictory instructions (retrofit, `/launch`, the context layer), and `/skill-doctor` for exact per-skill context costs (tuneup).
+- `docs/testing.md`: the test protocol, every live run including failures, and what testing changed. README section "How we know it works".
+- Offline checks: no skill may reuse a Claude Code built-in command name; the reminder names `/tuneup` for bootstrap installs; upgrades move old learner hooks; Claude Code's checks are pointed to, not run.
+
 ## [0.7.1] - 2026-12-18
 
 ### Added

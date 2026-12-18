@@ -93,6 +93,6 @@ Propose the first vertical slice: the thinnest end-to-end version of "the valuab
 
 Summarize: brief written, skills installed, commands available, first slice. Add one line of session habits: `/clear` between unrelated tasks, `/usage` to see where tokens go.
 
-**Workflow learning (offer once).** Run `../checkup/learn.sh status` (relative to this file's folder). Only if it says plain `off` (not `on`, not `off (declined)`), ask one question with `AskUserQuestion`: "Want GroundWork to learn how you work and suggest setup changes over time? Metadata only, on this machine, deleted after 30 days; nothing you type is stored." Options: "Not now" and "Turn it on". On a work or managed machine, recommend "Not now". Then run `learn.sh optin` or `learn.sh decline`.
+**Workflow learning (offer once).** Run `../tuneup/learn.sh status` (relative to this file's folder). Only if it says plain `off` (not `on`, not `off (declined)`), ask one question with `AskUserQuestion`: "Want GroundWork to learn how you work and suggest setup changes over time? Metadata only, on this machine, deleted after 30 days; nothing you type is stored." Options: "Not now" and "Turn it on". On a work or managed machine, recommend "Not now". Then run `learn.sh optin` or `learn.sh decline`.
 
 Then wait for the go-ahead before building.

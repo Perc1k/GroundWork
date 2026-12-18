@@ -2,14 +2,14 @@
 # GroundWork workflow learner. Local, opt-in, metadata only. See docs/design/workflow-learner.md.
 #
 #   learn.sh observe         hook entry: reads one hook event on stdin, appends one metadata line
-#   learn.sh session-start   hook entry: cleanup, and at most a weekly one-line checkup reminder
+#   learn.sh session-start   hook entry: cleanup, and at most a weekly one-line tuneup reminder
 #   learn.sh optin | optout  turn learning on (creates the profile) or off (deletes recorded events)
 #   learn.sh decline         remember "not now" for the turn-on question, so it isn't asked again
 #   learn.sh status          is it on, and how much data is there
 #   learn.sh summary [dir]   last 30 days as markdown; [dir] = project to check installed skills in
 #   learn.sh profile [dir]   refresh the numbers section of profile.md (your sections are left alone)
 #   learn.sh record <id> <try|never|snooze>   remember a decision on a suggestion
-#   learn.sh checked         note that a checkup just ran (resets the reminder)
+#   learn.sh checked         note that a tuneup just ran (resets the reminder)
 #
 # Never stores message text, tool inputs or outputs, file paths, command lines or URLs.
 # Hook entry points always exit 0 and print nothing unless a reminder is due.
@@ -119,7 +119,9 @@ session_start() {
   fi
   [ "$ignored" -lt 2 ] || exit 0
   put last_nudge "$(now)"
-  printf '{"systemMessage":"GroundWork: your weekly setup checkup is ready. Run /groundwork:checkup when you have a minute."}\n'
+  # Installed by bootstrap.sh the command is /tuneup; as a plugin it is namespaced.
+  case "$0" in "$HOME/.claude/skills/"*) cmd=/tuneup ;; *) cmd=/groundwork:tuneup ;; esac
+  printf '{"systemMessage":"GroundWork: your weekly setup tuneup is ready. Run %s when you have a minute."}\n' "$cmd"
   exit 0
 }
 
@@ -136,7 +138,7 @@ This file is yours. GroundWork only rewrites the section between the two markers
 metadata it recorded on this machine. It is never loaded into your sessions automatically.
 
 <!-- groundwork:observed:start -->
-_No data yet. It fills in after a few sessions; run /groundwork:checkup any time._
+_No data yet. It fills in after a few sessions; run the tuneup any time._
 <!-- groundwork:observed:end -->
 
 ## My preferences

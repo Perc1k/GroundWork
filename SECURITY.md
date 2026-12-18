@@ -13,7 +13,7 @@ GroundWork installs instructions that an AI agent follows with your permissions.
 | `--fast-explore` | A symlink in `~/.claude/agents/` to a read-only `Explore` subagent (Read, Grep, Glob, Bash) that runs on Haiku | None |
 | `/kickoff feature` | `docs/features/<name>.md` in the current project, after you approve it | None |
 | Workflow learner (plugin hooks, or `--hook` without `--plugin`) | Off until you opt in. Then metadata only in `~/.claude/groundwork/` (folder mode 700), deleted after 30 days: skill names, tool names, pass/fail, command *categories*, file extensions, salted hashes of session and project ids, correction and repeat flags. Never message text, code, paths, commands, URLs or project names. Never reads session transcripts. | None |
-| `/checkup` | Updates the numbers section of `~/.claude/groundwork/profile.md` and appends decisions to `recommendations.md`. Installs or removes nothing without a yes for that item. | Only what you approve (a pinned skill install) |
+| `/tuneup` | Updates the numbers section of `~/.claude/groundwork/profile.md` and appends decisions to `recommendations.md`. Installs or removes nothing without a yes for that item. | Only what you approve (a pinned skill install) |
 | Reviewer subagent | Nothing. Read-only tools (Read, Grep, Glob, Bash); told never to edit, commit, install or push. Runs the project's own verification commands. | Only what those commands do |
 | `context-check` | Nothing. Reads the project's agent files and `package.json`, reports. | None |
 | `/launch` | `docs/launches/<date>.md`. Runs local checks itself; asks before each step that touches production (deploys, DNS, flags, secrets) | Only what you approve |

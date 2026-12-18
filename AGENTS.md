@@ -13,7 +13,7 @@ claude plugin marketplace add Perc1k/GroundWork
 claude plugin install groundwork@perc1k
 ```
 
-(or `/plugin marketplace add Perc1k/GroundWork` then `/plugin install groundwork@perc1k` inside a Claude Code session). Commands then appear as `/groundwork:kickoff` (new project, or `feature` for a big feature), `/groundwork:retrofit` (existing codebase), `/groundwork:shop` (pick skills), `/groundwork:launch` (release checklist) and `/groundwork:checkup` (opt-in workflow learning and setup suggestions), plus a `groundwork:reviewer` subagent for independent review.
+(or `/plugin marketplace add Perc1k/GroundWork` then `/plugin install groundwork@perc1k` inside a Claude Code session). Commands then appear as `/groundwork:kickoff` (new project, or `feature` for a big feature), `/groundwork:retrofit` (existing codebase), `/groundwork:shop` (pick skills), `/groundwork:launch` (release checklist) and `/groundwork:tuneup` (opt-in workflow learning and setup suggestions), plus a `groundwork:reviewer` subagent for independent review.
 
 Install scope, if they ask: the default is for them in every project, and `--scope local` is just them, in one repo. For a whole team, point them to "For a team" in `README.md`: the repo's `.claude/settings.json` needs the marketplace (`extraKnownMarketplaces`) as well as `enabledPlugins`, and each teammate still runs `claude plugin install groundwork@perc1k --scope project` once in their clone.
 

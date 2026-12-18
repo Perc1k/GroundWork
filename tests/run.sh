@@ -73,7 +73,7 @@ check "no skill or agent points at docs/MAP.md" bash -c "! grep -rq 'docs/MAP.md
 check "kickoff, retrofit and launch reach context-check" bash -c "for d in kickoff retrofit launch; do [ -x '$REPO'/skills/\$d/context-check.sh ] || exit 1; done; [ -x '$REPO/scripts/context-check' ]"
 
 echo "Workflow learner"
-LS="$REPO/skills/checkup/learn.sh"
+LS="$REPO/skills/tuneup/learn.sh"
 LH="$(mktemp -d)/gw"
 ev() { printf '%s' "$1" | GROUNDWORK_LEARN_HOME="$LH" "$LS" observe; }
 ev '{"session_id":"a","cwd":"/p","hook_event_name":"PostToolUse","tool_name":"Read"}'
@@ -89,14 +89,18 @@ check "learner hook always exits 0, even on junk input" bash -c "echo 'not json'
 check "no reminder before 14 days and 10 sessions" bash -c "[ -z \"\$(echo '{\"session_id\":\"b\",\"cwd\":\"/p\",\"source\":\"startup\"}' | GROUNDWORK_LEARN_HOME='$LH' '$LS' session-start)\" ]"
 sed -i.bak 's/^first_seen=.*/first_seen=1000000000/' "$LH/state"
 for i in $(seq 1 10); do echo "{\"session_id\":\"s$i\",\"cwd\":\"/p\",\"source\":\"startup\"}" | GROUNDWORK_LEARN_HOME="$LH" "$LS" session-start >/dev/null; done
-check "reminder shown once data is enough, then not again within a week" bash -c "rm -f '$LH/state.bak'; sed -i.bak '/^last_nudge=/d' '$LH/state'; a=\$(echo '{\"session_id\":\"z\",\"cwd\":\"/p\",\"source\":\"startup\"}' | GROUNDWORK_LEARN_HOME='$LH' '$LS' session-start); b=\$(echo '{\"session_id\":\"y\",\"cwd\":\"/p\",\"source\":\"startup\"}' | GROUNDWORK_LEARN_HOME='$LH' '$LS' session-start); echo \"\$a\" | grep -q '/groundwork:checkup' && [ -z \"\$b\" ]"
+check "reminder shown once data is enough, then not again within a week" bash -c "rm -f '$LH/state.bak'; sed -i.bak '/^last_nudge=/d' '$LH/state'; a=\$(echo '{\"session_id\":\"z\",\"cwd\":\"/p\",\"source\":\"startup\"}' | GROUNDWORK_LEARN_HOME='$LH' '$LS' session-start); b=\$(echo '{\"session_id\":\"y\",\"cwd\":\"/p\",\"source\":\"startup\"}' | GROUNDWORK_LEARN_HOME='$LH' '$LS' session-start); echo \"\$a\" | grep -q '/groundwork:tuneup' && [ -z \"\$b\" ]"
 check "reminder goes quiet after being ignored twice" bash -c "sed -i.bak '/^last_nudge=/d; /^nudges_ignored=/d; /^last_checkup=/d' '$LH/state'; printf 'last_nudge=1000000000\\nnudges_ignored=1\\n' >> '$LH/state'; [ -z \"\$(echo '{\"session_id\":\"x\",\"cwd\":\"/p\",\"source\":\"startup\"}' | GROUNDWORK_LEARN_HOME='$LH' '$LS' session-start)\" ]"
 printf 'I like test-first.\n' >> "$LH/profile.md"
 check "profile refresh keeps the user's own sections" bash -c "GROUNDWORK_LEARN_HOME='$LH' '$LS' profile /nonexistent >/dev/null && grep -q 'I like test-first.' '$LH/profile.md' && grep -q '### Skills used' '$LH/profile.md'"
 check "a snoozed suggestion records a date 30 days out" bash -c "GROUNDWORK_LEARN_HOME='$LH' '$LS' record ui-pass snooze && grep -qE 'ui-pass: snooze \\(until [0-9]{4}-[0-9]{2}-[0-9]{2}\\)' '$LH/recommendations.md'"
 check "opting out deletes recorded events" bash -c "GROUNDWORK_LEARN_HOME='$LH' '$LS' optout >/dev/null && [ ! -e '$LH/events' ] && GROUNDWORK_LEARN_HOME='$LH' '$LS' status | grep -qx off"
-check "plugin hooks.json is valid and points at the learner" node -e "const h=require('$REPO/hooks/hooks.json').hooks; const n=Object.values(h).flat().flatMap(g=>g.hooks).filter(x=>x.command.endsWith('/skills/checkup/learn.sh')).length; if(n!==6) process.exit(1)"
-check "checkup is slash-only" grep -q '^disable-model-invocation: true' "$REPO/skills/checkup/SKILL.md"
+check "plugin hooks.json is valid and points at the learner" node -e "const h=require('$REPO/hooks/hooks.json').hooks; const n=Object.values(h).flat().flatMap(g=>g.hooks).filter(x=>x.command.endsWith('/skills/tuneup/learn.sh')).length; if(n!==6) process.exit(1)"
+check "tuneup is slash-only" grep -q '^disable-model-invocation: true' "$REPO/skills/tuneup/SKILL.md"
+check "no skill reuses a Claude Code built-in command name" bash -c "for d in '$REPO'/skills/*/; do case \$(basename \"\$d\") in doctor|checkup|skill-doctor|review|code-review|security-review|init|memory|config|status|usage|cost|context|compact|clear|resume|plugin|agents|hooks|mcp|permissions|model|help|login|logout|export|rewind|statusline|add-dir|bug|feedback) exit 1 ;; esac; done"
+check "installed by bootstrap, the reminder names /tuneup" bash -c "T=\$(mktemp -d); mkdir -p \$T/.claude/skills \$T/lh; ln -s '$REPO/skills/tuneup' \$T/.claude/skills/tuneup; GROUNDWORK_LEARN_HOME=\$T/lh HOME=\$T \$T/.claude/skills/tuneup/learn.sh optin >/dev/null; printf 'first_seen=1000000000\\n' >> \$T/lh/state; for i in 1 2 3 4 5 6 7 8 9 10 11; do echo '{\"session_id\":\"s'\$i'\",\"cwd\":\"/p\",\"source\":\"startup\"}' | GROUNDWORK_LEARN_HOME=\$T/lh HOME=\$T \$T/.claude/skills/tuneup/learn.sh session-start; done | grep -q 'Run /tuneup '"
+check "upgrade moves old checkup learner hooks to tuneup" bash -c "T=\$(mktemp -d); mkdir -p \$T/.claude; printf '{\"hooks\":{\"PostToolUse\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"\\\\\"\$T/.claude/skills/checkup/learn.sh\\\\\" observe\"}]}]}}' > \$T/.claude/settings.json; HOME=\$T '$REPO/bootstrap.sh' >/dev/null 2>&1; ! grep -q 'checkup/learn.sh' \$T/.claude/settings.json && grep -q 'tuneup/learn.sh' \$T/.claude/settings.json && node -e 'JSON.parse(require(\"fs\").readFileSync(process.argv[1]))' \$T/.claude/settings.json"
+check "Claude Code's own checks are pointed to, not run" bash -c "grep -q 'prompt-audit' '$REPO/skills/kickoff/context-layer.md' && grep -q 'prompt-audit' '$REPO/skills/launch/SKILL.md' && grep -q 'skill-doctor' '$REPO/skills/tuneup/SKILL.md' && grep -q \"don't start them\" '$REPO/skills/kickoff/context-layer.md'"
 
 echo "Independent reviewer"
 RV="$REPO/agents/reviewer.md"

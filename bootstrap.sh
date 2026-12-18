@@ -120,8 +120,8 @@ update_settings() {
     if (process.env.ACTION === "add") kept.push({ matcher: "startup|resume|clear|compact",
       hooks: [{ type: "command", command: "\"$HOME/.claude/hooks/groundwork-session-start.sh\"" }] });
     if (kept.length) s.hooks.SessionStart = kept; else delete s.hooks.SessionStart;
-    const learner = h => h && typeof h.command === "string" && h.command.includes("checkup/learn.sh");
-    const learnCmd = arg => ({ type: "command", command: "\"$HOME/.claude/skills/checkup/learn.sh\" " + arg });
+    const learner = h => h && typeof h.command === "string" && /(checkup|tuneup)\/learn\.sh/.test(h.command);
+    const learnCmd = arg => ({ type: "command", command: "\"$HOME/.claude/skills/tuneup/learn.sh\" " + arg });
     const events = { SessionStart: "session-start", UserPromptSubmit: "observe", UserPromptExpansion: "observe",
                      PostToolUse: "observe", PostToolUseFailure: "observe", SessionEnd: "observe" };
     for (const [ev, arg] of Object.entries(events)) {
@@ -312,7 +312,7 @@ if $want_plugin; then
     if links_into_repo "$dest"; then rm -f "$dest"; ok "removed linked copy of $(basename "$dest") (the plugin provides it)"; fi
   done
   unlink_own_agents
-  ok "use /groundwork:kickoff, /groundwork:retrofit, /groundwork:shop, /groundwork:launch, /groundwork:checkup"
+  ok "use /groundwork:kickoff, /groundwork:retrofit, /groundwork:shop, /groundwork:launch, /groundwork:tuneup"
 else
   say "1. GroundWork skills → $SKILLS_DIR"
   link_skills
@@ -340,6 +340,12 @@ if $want_core; then
   install_core || status=1
 fi
 
+# 0.8.0 renamed checkup to tuneup: point any learner hooks from an older install at the new path.
+if [ -f "$CLAUDE_DIR/settings.json" ] && grep -q '/skills/checkup/learn.sh' "$CLAUDE_DIR/settings.json"; then
+  sed -i.bak 's#/skills/checkup/learn\.sh#/skills/tuneup/learn.sh#g' "$CLAUDE_DIR/settings.json" && rm -f "$CLAUDE_DIR/settings.json.bak"
+  ok "learner hooks moved to the renamed tuneup skill"
+fi
+
 if $want_hook; then
   say "5. Session-start hook → $CLAUDE_DIR/settings.json"
   mkdir -p "$(dirname "$HOOK_LINK")"
@@ -347,7 +353,7 @@ if $want_hook; then
   if $want_plugin; then learn=0; else learn=1; fi
   if LEARN="$learn" update_settings add; then
     ok "hook entry (runs $HOOK_LINK)"
-    [ "$learn" = 1 ] && ok "workflow learner hooks (inactive until you turn learning on with /checkup)"
+    [ "$learn" = 1 ] && ok "workflow learner hooks (inactive until you turn learning on with /tuneup)"
   else status=1; fi
 fi
 

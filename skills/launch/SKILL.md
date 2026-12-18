@@ -24,7 +24,7 @@ Use the verification ladder in `catalog.md` (next to this file, section "6. Veri
 - No secrets in the repo or the client bundle. Check that no `.env` file is tracked (`git ls-files | grep -E '(^|/)\.env'`), run `gitleaks detect` or `trufflehog git file://.` if either is installed (ask before installing), and search the build output for key-shaped strings (`sk_live`, `AKIA`, `ghp_`, `PRIVATE KEY`). Public env prefixes (`NEXT_PUBLIC_`, `VITE_`, `EXPO_PUBLIC_`) end up in the browser: none may hold a secret.
 - No known-vulnerable dependencies at high or critical severity (`npm audit --omit=dev`, `pip-audit`, `cargo audit` or the stack's equivalent). Upgrade or note why each remaining one is safe.
 - The main flow works in a production build, not only the dev server.
-- The agent's context is current: `context-check.sh` (next to this file) passes.
+- The agent's context is current: `context-check.sh` (next to this file) passes. Suggest the user also run `/doctor prompt-audit` (Claude Code 2.1.283 or later) for stale or contradictory instructions.
 - An independent review (the `craft` skill's, with the last release tag or first commit as the base) has no open blockers or should-fixes, or the user has accepted each one that remains.
 - A way back: the previous version can be restored (host rollback, a git tag, or a flag switch), and the user knows how.
 

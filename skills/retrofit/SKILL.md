@@ -38,7 +38,7 @@ Skip any the user already answered.
 
 ## 3. Fix the agent's memory
 
-Follow `context-layer.md` (next to this file) for what goes where. Start by running `context-check.sh` (next to this file) and include its findings in what you propose.
+Follow `context-layer.md` (next to this file) for what goes where. Start by running `context-check.sh` (next to this file) and include its findings in what you propose. In the finish, suggest the user also run `/doctor prompt-audit` for a review of the writing (see "Keep it true" in `context-layer.md`).
 
 - If the repo uses `AGENTS.md`, edit that and keep `CLAUDE.md` as a one-line `@AGENTS.md` import. Don't create a parallel file.
 - No guidance file at all: write one from `claude-project-template.md` (next to this file), filled from what you read, keeping only what the code doesn't show. Only include lines about `PROJECT_BRIEF.md` or the `craft` skill if they exist for everyone who uses the repo.
@@ -67,4 +67,4 @@ Run the `shop` skill. With no brief, your summary and the user's answers are the
 
 Report what changed (guidance file edits, skills installed, where), what you deliberately left alone, and the single most valuable next step.
 
-**Workflow learning (offer once).** Run `../checkup/learn.sh status` (relative to this file's folder). Only if it says plain `off` (not `on`, not `off (declined)`), ask one question with `AskUserQuestion`: "Want GroundWork to learn how you work and suggest setup changes over time? Metadata only, on this machine, deleted after 30 days; nothing you type is stored." Options: "Not now" and "Turn it on". On a work or managed machine, recommend "Not now". Then run `learn.sh optin` or `learn.sh decline`.
+**Workflow learning (offer once).** Run `../tuneup/learn.sh status` (relative to this file's folder). Only if it says plain `off` (not `on`, not `off (declined)`), ask one question with `AskUserQuestion`: "Want GroundWork to learn how you work and suggest setup changes over time? Metadata only, on this machine, deleted after 30 days; nothing you type is stored." Options: "Not now" and "Turn it on". On a work or managed machine, recommend "Not now". Then run `learn.sh optin` or `learn.sh decline`.

@@ -17,7 +17,7 @@ This page covers the method, every live run so far (failures included), and what
 
 | | Result |
 |---|---|
-| Offline suite | 127 of 127 checks, on Ubuntu and macOS, on every push |
+| Offline suite | 131 of 131 checks, on Ubuntu and macOS, on every push |
 | Live test, standard set | 16 of 16 (Claude Code 2.1.352, Claude Fable 5.2, $0.64) |
 | Live test, hard set | 18 of 18 on each of the last two runs, on the same code (Claude Code 2.1.352, Claude Fable 5.2, $1.55 and $1.43). The two runs before them failed H3, [for good reasons](#h3-the-correct-change-that-wasnt). |
 | Security audit | Every pinned third-party skill read line by line: [research/10-security-audit.md](../research/10-security-audit.md) |
@@ -26,7 +26,7 @@ The most useful finding came from a failure. We handed the reviewer a change we 
 
 ## Offline suite
 
-`./tests/run.sh` runs 127 checks without calling a model. CI runs it on Ubuntu and macOS (stock bash 3.2), together with `shellcheck` and `claude plugin validate .`. It covers:
+`./tests/run.sh` runs 131 checks without calling a model. CI runs it on Ubuntu and macOS (stock bash 3.2), together with `shellcheck` and `claude plugin validate .`. It covers:
 
 - **Plugin shape:** manifest and marketplace files, version matches the changelog, every skill has valid frontmatter, only the `reviewer` agent ships.
 - **Installer:** install, uninstall, the `--core`, `--plugin` and `--hook` modes, and that the user's own files and settings survive each one. Uses throwaway home folders.
@@ -97,7 +97,7 @@ The learner checks from scenario 4 also run during the hard set.
 
 ## Results
 
-All runs on December 18, 2026, on a MacBook signed in to Claude Code 2.1.352. Plugin files were the same in every run: only the test script changed between runs.
+All runs on December 18, 2026, on a MacBook signed in to Claude Code 2.1.352. Plugin files were the same in every run: only the test script changed between runs. Version 0.8.0 renamed `/checkup` to `/tuneup` after these runs; see the changelog.
 
 | Time (PST) | Set | Commit | Model | Result | Cost |
 |---|---|---|---|---|---|

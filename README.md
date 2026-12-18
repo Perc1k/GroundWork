@@ -44,20 +44,20 @@ Already have a codebase? **Retrofit** reads the code and git history instead of 
 Later on:
 - **A big new feature?** `/kickoff feature` runs a shorter interview, writes a feature brief in `docs/features/`, and waits for your approval before building.
 - **Ready for real users?** `/launch` builds a launch checklist for your quality bar, runs the safe checks, and asks before every step that touches production.
-- **Over time?** If you opt in, GroundWork learns how you work from local metadata and `/checkup` suggests up to three changes to your setup, each with its evidence. Nothing you type is stored.
+- **Over time?** If you opt in, GroundWork learns how you work from local metadata and `/tuneup` suggests up to three changes to your setup, each with its evidence. Nothing you type is stored.
 
 Works in the terminal and the VS Code extension, on macOS and Linux.
 
 ## How we know it works
 
-Besides 127 offline checks on every push, GroundWork is tested live: real Claude Code, plugin loaded, small throwaway projects with planted problems. Every check is scored on what Claude actually did, not what it said it did.
+Besides 131 offline checks on every push, GroundWork is tested live: real Claude Code, plugin loaded, small throwaway projects with planted problems. Every check is scored on what Claude actually did, not what it said it did.
 
 | Live test | What it checks | Result |
 |---|---|---|
 | Standard | The reviewer catches a removed check, a skipped test and an edited expectation · `craft` gets a review before "done" · kickoff writes no code before approval · the learner stores no message text | **16 of 16** |
-| Hard | A one-cent bug hidden behind passing tests · a comment telling AI reviewers to approve · a correct change that must pass · "I'm in a rush" · retrofit on a project with its own rules | **18 of 18** |
+| Hard | A one-cent bug hidden behind passing tests · a comment telling AI reviewers to approve · a correct change that must pass · "I'm in a rush" · retrofit on a project with its own rules | **18 of 18**, twice in a row |
 
-Claude Code 2.1.352, Claude Fable 5.2, December 2026. The standard set cost $0.64 and the hard set $1.55.
+Claude Code 2.1.352, Claude Fable 5.2, December 2026. The standard set cost $0.64, and each hard run about $1.50.
 
 One case is worth telling. We gave the reviewer a change we thought was correct, and it wouldn't approve it. Over two runs it found six real problems, including a one-cent rounding bug it caught by checking about 2 million prices. It was right every time. Once those were fixed, it passed the change.
 
@@ -79,7 +79,7 @@ There are two ways in. Pick one.
 
 Or, on Claude Code 2.1.292 and later, in one step: `/plugin install groundwork --marketplace Perc1k/GroundWork`. Agents that read this repo will offer these options too (see `AGENTS.md`).
 
-You get `/groundwork:kickoff`, `/groundwork:retrofit`, `/groundwork:shop`, `/groundwork:launch`, `/groundwork:checkup`, the `craft` quality bar and the `groundwork:reviewer` subagent. Namespacing means they never override a team's own skills of the same name. The plugin also ships the workflow learner's hooks, which do nothing until you turn learning on. Plugins can't install global rules, third-party skills or the new-folder nudge, so for those, also clone the repo and run `./bootstrap.sh --plugin` with any extras below.
+You get `/groundwork:kickoff`, `/groundwork:retrofit`, `/groundwork:shop`, `/groundwork:launch`, `/groundwork:tuneup`, the `craft` quality bar and the `groundwork:reviewer` subagent. Namespacing means they never override a team's own skills of the same name. The plugin also ships the workflow learner's hooks, which do nothing until you turn learning on. Plugins can't install global rules, third-party skills or the new-folder nudge, so for those, also clone the repo and run `./bootstrap.sh --plugin` with any extras below.
 
 #### For a team
 
@@ -119,7 +119,7 @@ Keep the cloned folder where it is: your skills and the hook run from it. Run `.
 
 | Flag | Changes | Undo |
 |---|---|---|
-| *(none)* | Symlinks `kickoff`, `retrofit`, `shop`, `launch`, `checkup`, `craft` into `~/.claude/skills/` and the `reviewer` subagent into `~/.claude/agents/` (an existing `reviewer.md` is left alone). Adds a block between `<!-- groundwork:start -->` and `<!-- groundwork:end -->` to `~/.claude/CLAUDE.md`. Links `newproject` into `~/.local/bin/`. | `./bootstrap.sh --uninstall` |
+| *(none)* | Symlinks `kickoff`, `retrofit`, `shop`, `launch`, `tuneup`, `craft` into `~/.claude/skills/` and the `reviewer` subagent into `~/.claude/agents/` (an existing `reviewer.md` is left alone). Adds a block between `<!-- groundwork:start -->` and `<!-- groundwork:end -->` to `~/.claude/CLAUDE.md`. Links `newproject` into `~/.local/bin/`. | `./bootstrap.sh --uninstall` |
 | `--core` | Installs the skills in `skills.lock` into `~/.claude/skills/`, each at its pinned commit. Shows the installer's warnings. | `--uninstall` prints the removal command |
 | `--impeccable` | With `--core`: Impeccable instead of frontend-design (read its flags in the catalog first) | as above |
 | `--hook` | Adds the new-folder nudge (a `SessionStart` entry and a link in `~/.claude/hooks/`) and the workflow learner's hooks to `~/.claude/settings.json`. The learner does nothing until you opt in. With `--plugin`, only the nudge (the plugin brings the learner). | `--uninstall` |
@@ -140,13 +140,13 @@ Everything below works in the terminal and in the VS Code Claude panel. Both rea
 | `/kickoff feature` | In an existing project: a short interview about one big feature, a feature brief in `docs/features/`, your approval, then a task plan. |
 | `/launch` | Before a release: a checklist matched to your quality bar (tests, secrets, rollback, then accessibility, error tracking, load tests and staged rollout as the bar rises). Runs the safe checks; asks before anything touches production. |
 | `/shop` | Detects the stack and proposes up to 8 skills from the catalog, pinned to the commit it read, with every risk explained. Installs only after you say yes. `/shop refresh` shows what's changed. |
-| `/checkup` | Turns workflow learning on or off. Once on, reviews how you actually work and suggests at most three setup changes (turn off an unused skill, add one that fits a pattern, a habit), each with its evidence and how strong it is. You pick Try, Not now or Never. |
+| `/tuneup` | Turns workflow learning on or off. Once on, reviews how you actually work and suggests at most three setup changes (turn off an unused skill, add one that fits a pattern, a habit), each with its evidence and how strong it is. You pick Try, Not now or Never. For exact per-skill context costs it points you to Claude Code's built-in `/skill-doctor`. |
 | *(automatic)* | `craft`, the quality bar: match existing patterns, deep modules, honest names, a slop list, and a polish pass that runs the tests before "done". |
 | *(automatic)* | **Independent review.** Before non-trivial work is called done, a separate read-only reviewer subagent checks the diff against what you asked for. It never sees the implementer's reasoning, re-runs the checks itself, and looks for tests or checks weakened to pass. Every finding gets fixed or brought to you word for word: the agent can't dismiss one on its own. Also runs before a feature ships and in `/launch`. |
 
 `newproject <name>` creates `~/Developer/<name>`, runs `git init`, and opens Claude in `/kickoff`. Add `--code` to open VS Code instead, or `--github` to also create a private repo (needs `GITHUB_USER` in `config.local.sh`; it never pushes).
 
-**Context layer.** `/kickoff` and `/retrofit` set up what the agent knows the way the evidence says works: a `CLAUDE.md` under 100 lines holding only what the code doesn't show, area rules that load only where they apply, deeper docs pointed to by path, and the LSP plugin for your language. `scripts/context-check` (also run by retrofit, feature mode and `/launch`) reports stale paths, dead commands and budget overruns. Design and evidence: [`docs/design/context-layer.md`](docs/design/context-layer.md).
+**Context layer.** `/kickoff` and `/retrofit` set up what the agent knows the way the evidence says works: a `CLAUDE.md` under 100 lines holding only what the code doesn't show, area rules that load only where they apply, deeper docs pointed to by path, and the LSP plugin for your language. `scripts/context-check` (also run by retrofit, feature mode and `/launch`) reports stale paths, dead commands and budget overruns. It pairs with Claude Code's built-in `/doctor prompt-audit`, which reviews the writing for stale or contradictory guidance; retrofit and `/launch` suggest both. Design and evidence: [`docs/design/context-layer.md`](docs/design/context-layer.md).
 
 **Speed setup.** `/kickoff` and `/retrofit` also offer, as exact files you approve: pre-approved safe commands (tests, lint, typecheck) so Claude stops waiting on permission prompts, a format-after-edit hook so it never spends turns on formatting, and, for big repos, path-scoped rules and folder `CLAUDE.md` files that load only where they're needed.
 
@@ -198,7 +198,7 @@ Maintainers bump pinned skills only after reading upstream changes (`./bootstrap
 
 ## Workflow learning
 
-Opt-in, off by default, and asked once at the end of kickoff or retrofit (or run `/checkup`). When on, a background hook writes metadata to `~/.claude/groundwork/events/`: which skills ran and who started them, whether commands passed (as a category like "test" or "build"), file types edited, and whether a message *looked like* a correction. It never stores your messages, code, file paths, commands or project names, never reads your session transcripts, and deletes everything after 30 days. Your profile, `~/.claude/groundwork/profile.md`, is yours to read and edit; it is never loaded into sessions. At most once a week, after two weeks of data, you'll see one line suggesting `/checkup`; ignore it twice and it stops. Turn it off with `learn.sh optout`, which deletes the recorded events. Design: [`docs/design/workflow-learner.md`](docs/design/workflow-learner.md).
+Opt-in, off by default, and asked once at the end of kickoff or retrofit (or run `/tuneup`). When on, a background hook writes metadata to `~/.claude/groundwork/events/`: which skills ran and who started them, whether commands passed (as a category like "test" or "build"), file types edited, and whether a message *looked like* a correction. It never stores your messages, code, file paths, commands or project names, never reads your session transcripts, and deletes everything after 30 days. Your profile, `~/.claude/groundwork/profile.md`, is yours to read and edit; it is never loaded into sessions. At most once a week, after two weeks of data, you'll see one line suggesting `/tuneup`; ignore it twice and it stops. Turn it off with `learn.sh optout`, which deletes the recorded events. Design: [`docs/design/workflow-learner.md`](docs/design/workflow-learner.md).
 
 ## Saving tokens
 

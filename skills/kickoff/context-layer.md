@@ -29,3 +29,8 @@ What the agent knows about this project, where each piece lives, and how it stay
 ## Keep it true
 
 Run `context-check.sh` (next to this file) whenever you set up or change agent context, at the end of a feature, and before a release. It reports stale paths, commands that no longer exist and budget overruns. It changes nothing: propose fixes as a diff and apply them after approval.
+
+Claude Code has its own checks that complement this one. Suggest them to the user; don't start them from inside a GroundWork skill, because they can propose edits of their own:
+- `/doctor prompt-audit` (Claude Code 2.1.283 or later) reads instruction files for stale facts, contradictions and dated wording. `context-check.sh` checks facts a script can verify; prompt-audit judges the writing.
+- `/skill-doctor` (2.1.261 or later) shows what each loaded skill costs in context and whether it ran.
+- `/doctor` (alias `/checkup`) checks the installation, extensions and permissions.

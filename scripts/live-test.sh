@@ -55,7 +55,7 @@ mkdir -p "$WORK/hello"
 run_claude "$WORK/hello" 1 "$WORK/hello.log" "Reply with the single word READY."
 if has "$(final "$WORK/hello.log")" 'READY'; then result PASS "headless Claude Code runs signed in"
 else result FAIL "headless Claude Code runs" "$(why "$WORK/hello.log"); log: $WORK/hello.log"; say "Stopping. If the reason mentions login or auth, run claude once and sign in; otherwise paste this report."; exit 1; fi
-"$REPO/skills/checkup/learn.sh" optin >/dev/null
+"$REPO/skills/tuneup/learn.sh" optin >/dev/null
 
 # Test project: a small discount function with tests, a feature brief, and a CLAUDE.md.
 make_project() { # dir
