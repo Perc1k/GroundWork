@@ -2,6 +2,11 @@
 
 All notable changes. Versions follow [semver](https://semver.org): a new major version means setup changes in a way you have to act on.
 
+## [Unreleased]
+
+### Added
+- `AGENTS.md`: tells coding agents GroundWork installs from its marketplace, with the exact commands, which install to recommend, and what to check on work machines.
+
 ## [0.3.0] - 2026-12-18
 
 ### Added

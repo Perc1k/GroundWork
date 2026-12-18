@@ -47,7 +47,8 @@ check "speed-setup JSON blocks are valid (and there are 2)" node -e '
 
 echo "Plugin"
 check "plugin.json and marketplace.json are valid JSON" node -e 'for (const f of process.argv.slice(1)) JSON.parse(require("fs").readFileSync(f, "utf8"))' "$REPO/.claude-plugin/plugin.json" "$REPO/.claude-plugin/marketplace.json"
-check "plugin version matches the latest CHANGELOG entry" bash -c "v=\$(node -p 'require(\"$REPO/.claude-plugin/plugin.json\").version'); grep -m1 '^## \\[' '$REPO/CHANGELOG.md' | grep -qF \"[\$v]\""
+check "plugin version matches the latest CHANGELOG entry" bash -c "v=\$(node -p 'require(\"$REPO/.claude-plugin/plugin.json\").version'); grep -m1 '^## \\[[0-9]' '$REPO/CHANGELOG.md' | grep -qF \"[\$v]\""
+check "AGENTS.md install commands match the marketplace" bash -c "m=\$(node -p 'require(\"$REPO/.claude-plugin/marketplace.json\").name'); grep -q \"claude plugin install groundwork@\$m\" '$REPO/AGENTS.md' && grep -q 'marketplace add Perc1k/GroundWork' '$REPO/AGENTS.md'"
 check "no bin/ folder (it would put files on Claude's PATH and block claude.ai installs)" test ! -e "$REPO/bin"
 check "no agents/ folder at the root (Explore stays opt-in)" test ! -e "$REPO/agents"
 check "claude plugin validate passes (if the CLI is installed)" bash -c "! command -v claude >/dev/null || (cd /tmp && claude plugin validate '$REPO' 2>&1 | grep -q 'Validation passed')"
