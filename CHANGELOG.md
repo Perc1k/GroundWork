@@ -2,6 +2,17 @@
 
 All notable changes. Versions follow [semver](https://semver.org): a new major version means setup changes in a way you have to act on.
 
+## [0.3.0] - 2026-12-18
+
+### Added
+- GroundWork is a Claude Code plugin and its own marketplace: `/plugin marketplace add Perc1k/GroundWork`, then `/plugin install groundwork@perc1k`. Plugin commands are namespaced (`/groundwork:kickoff`, `/groundwork:retrofit`, `/groundwork:shop`), so they can't override a team's own skills. Validated with `claude plugin validate`; about 420 always-on tokens.
+- `./bootstrap.sh --plugin` for plugin users who also want the global rules, `newproject`, the pinned core, the hook or `--fast-explore`.
+- CI runs `claude plugin validate`.
+
+### Changed
+- `newproject` moved from `bin/` to `scripts/` (a plugin's `bin/` goes on Claude's PATH and blocks claude.ai installs). The Explore agent moved to `extras/agents/` so the plugin never loads it; it stays opt-in through `--fast-explore`.
+- The kickoff nudge names `/groundwork:kickoff` when the skills come from the plugin.
+
 ## [0.2.1] - 2026-12-18
 
 ### Changed

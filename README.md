@@ -23,7 +23,18 @@ newproject my-idea      # or open an empty folder in Claude and type /kickoff
 
 ## Quick start
 
-Needs: [Claude Code](https://docs.claude.com/en/docs/claude-code), git, and Node.js (for `--core` and `--hook`). Setup runs in a terminal; VS Code's built-in terminal works (`` Ctrl+` ``).
+There are two ways in. Pick one.
+
+**A. As a plugin (fastest; namespaced commands, one-command updates).** Inside Claude Code:
+
+```
+/plugin marketplace add Perc1k/GroundWork
+/plugin install groundwork@perc1k
+```
+
+You get `/groundwork:kickoff`, `/groundwork:retrofit`, `/groundwork:shop` and the `craft` quality bar. Namespacing means they never override a team's own skills of the same name. Plugins can't install global rules, third-party skills or hooks, so for those, also clone the repo and run `./bootstrap.sh --plugin` with any extras below.
+
+**B. Clone and bootstrap (everything, short command names).** Needs git and Node.js (for `--core` and `--hook`). Setup runs in a terminal; VS Code's built-in terminal works (`` Ctrl+` ``).
 
 ```bash
 git clone https://github.com/Perc1k/GroundWork ~/Developer/GroundWork
@@ -46,12 +57,13 @@ Keep the cloned folder where it is: your skills and the hook run from it. Run `.
 | `--hook` | Adds one `SessionStart` entry to `~/.claude/settings.json` and a link in `~/.claude/hooks/` | `--uninstall` |
 | `--fast-explore` (opt-in) | Links an `Explore` subagent into `~/.claude/agents/` that replaces Claude Code's built-in one and runs on Haiku. Leaves any Explore agent you already have alone. | `--uninstall` |
 | `--all` | `--core` and `--hook`. Not `--fast-explore`. | `--uninstall` |
+| `--plugin` | Skips linking GroundWork's skills (the plugin provides them) and removes any linked copies. Combine with the flags above. | `--uninstall` |
 
 Before the first change to any file, the original is saved as `*.pre-groundwork`. Re-running is safe. `SECURITY.md` lists every network call.
 
 ## Using it
 
-Everything below works in the terminal and in the VS Code Claude panel. Both read the same `~/.claude` folder.
+Everything below works in the terminal and in the VS Code Claude panel. Both read the same `~/.claude` folder. With the plugin, add the `groundwork:` prefix (`/groundwork:kickoff`).
 
 | You type | What happens |
 |---|---|

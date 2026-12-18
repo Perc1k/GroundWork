@@ -45,6 +45,13 @@ check "speed-setup JSON blocks are valid (and there are 2)" node -e '
   blocks.forEach(b => JSON.parse(b));
 ' "$REPO/skills/kickoff/speed-setup.md"
 
+echo "Plugin"
+check "plugin.json and marketplace.json are valid JSON" node -e 'for (const f of process.argv.slice(1)) JSON.parse(require("fs").readFileSync(f, "utf8"))' "$REPO/.claude-plugin/plugin.json" "$REPO/.claude-plugin/marketplace.json"
+check "plugin version matches the latest CHANGELOG entry" bash -c "v=\$(node -p 'require(\"$REPO/.claude-plugin/plugin.json\").version'); grep -m1 '^## \\[' '$REPO/CHANGELOG.md' | grep -qF \"[\$v]\""
+check "no bin/ folder (it would put files on Claude's PATH and block claude.ai installs)" test ! -e "$REPO/bin"
+check "no agents/ folder at the root (Explore stays opt-in)" test ! -e "$REPO/agents"
+check "claude plugin validate passes (if the CLI is installed)" bash -c "! command -v claude >/dev/null || (cd /tmp && claude plugin validate '$REPO' 2>&1 | grep -q 'Validation passed')"
+
 echo "Lockfile"
 check "skills.lock entries all have 40-char commit SHAs" bash -c "grep -vE '^\s*(#|$)' '$REPO/skills.lock' | awk '{print \$NF}' | grep -vqE '^[0-9a-f]{40}$' && exit 1 || exit 0"
 
@@ -84,6 +91,7 @@ check "invalid settings.json: left untouched" bash -c "! HOME='$H4' '$REPO/boots
 echo "Hook"
 hook="$H/.claude/hooks/groundwork-session-start.sh"
 E="$(mktemp -d)"
+check "plugin-only install: nudge names /groundwork:kickoff" bash -c "F=\$(mktemp -d); echo '{\"source\":\"startup\"}' | HOME=\"\$F\" CLAUDE_PROJECT_DIR='$E' '$REPO/hooks/session-start.sh' | grep -q '/groundwork:kickoff'"
 check "empty folder on startup: offers kickoff" bash -c "echo '{\"source\":\"startup\"}' | HOME='$H' CLAUDE_PROJECT_DIR='$E' '$hook' | grep -q kickoff"
 check "empty folder on resume: silent" bash -c "test -z \"\$(echo '{\"source\":\"resume\"}' | HOME='$H' CLAUDE_PROJECT_DIR='$E' '$hook')\""
 check "folder with CLAUDE.md: silent" bash -c "touch '$E/CLAUDE.md'; test -z \"\$(echo '{\"source\":\"startup\"}' | HOME='$H' CLAUDE_PROJECT_DIR='$E' '$hook')\""
@@ -96,6 +104,11 @@ check "path with spaces: hook runs" bash -c "S='$(mktemp -d)/My Projects'; mkdir
 echo "newproject"
 check "refuses bad names" bash -c "! HOME='$H' '$REPO/scripts/newproject' 'bad name'"
 check "--github refused without GITHUB_USER" bash -c "! HOME='$H' PATH='/usr/bin:/bin' '$REPO/scripts/newproject' gw-test --github"
+
+echo "Plugin mode"
+H6="$(fresh_home)"
+check "bootstrap --plugin succeeds" bootstrap "$H6"
+check "--plugin removes linked skill copies" bash -c "HOME='$H6' '$REPO/bootstrap.sh' --plugin >/dev/null && test ! -e '$H6/.claude/skills/kickoff' && grep -q groundwork:start '$H6/.claude/CLAUDE.md'"
 
 echo "Uninstall"
 check "uninstall succeeds" bootstrap "$H" --uninstall

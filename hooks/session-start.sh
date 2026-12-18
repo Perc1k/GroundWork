@@ -44,5 +44,7 @@ commits=$(git -C "$dir" rev-list --count --max-count=6 HEAD 2>/dev/null || echo 
 # A few files with history is existing code: leave that to /retrofit, offered only on request.
 [ "$commits" -gt 0 ] && [ "$files" -gt 3 ] && exit 0
 
-echo "GroundWork: this folder looks like a brand-new project. Before anything else, greet the user in one line and offer /kickoff (a short interview that writes the project brief), or they can just describe the project and start. If their first message already asks for something specific, do that and mention /kickoff once."
+kickoff="/kickoff"
+[ -e "$HOME/.claude/skills/kickoff" ] || kickoff="/groundwork:kickoff"
+echo "GroundWork: this folder looks like a brand-new project. Before anything else, greet the user in one line and offer $kickoff (a short interview that writes the project brief), or they can just describe the project and start. If their first message already asks for something specific, do that and mention $kickoff once."
 exit 0

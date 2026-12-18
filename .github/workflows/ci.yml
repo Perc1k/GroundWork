@@ -22,6 +22,10 @@ jobs:
       - name: Install shellcheck
         run: |
           if [ "$RUNNER_OS" = "macOS" ]; then brew install shellcheck; else sudo apt-get install -y shellcheck; fi
+      - name: Install Claude Code (for plugin validation)
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Validate plugin and marketplace
+        run: claude plugin validate . | tee /dev/stderr | grep -q 'Validation passed'
       - name: Lint scripts
         run: shellcheck -x -S warning bootstrap.sh scripts/newproject hooks/session-start.sh tests/run.sh config.sh config.local.example.sh
       - name: Tests (macOS runs them under the stock /bin/bash 3.2)

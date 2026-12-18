@@ -4,6 +4,7 @@
 - Empty or brand-new folder: offer `/kickoff` (a short interview that writes the project brief) before writing code. If the user says to just start, start.
 - Existing codebase: never offer `/kickoff`. If it has no `CLAUDE.md` or `AGENTS.md`, you may mention `/retrofit` once, when the user asks about setup or quality.
 - If the project has `PROJECT_BRIEF.md` or `DESIGN.md`, read them when a task touches scope or design.
+- When GroundWork is installed as a plugin, its commands are `/groundwork:kickoff`, `/groundwork:retrofit` and `/groundwork:shop`.
 
 ## Quality
 - When writing or changing code, follow the `craft` skill.

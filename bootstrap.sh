@@ -7,6 +7,7 @@
 #   ./bootstrap.sh --hook        also add the session-start hook to ~/.claude/settings.json
 #   ./bootstrap.sh --fast-explore  opt-in: run Claude Code's codebase searches (the Explore subagent) on Haiku
 #   ./bootstrap.sh --all         --core and --hook (not --fast-explore)
+#   ./bootstrap.sh --plugin      you installed GroundWork as a Claude Code plugin: skip linking its skills
 #   ./bootstrap.sh --diff-lock   show what changed upstream since each pinned skill (changes nothing)
 #   ./bootstrap.sh --uninstall   remove everything GroundWork added
 
@@ -22,17 +23,18 @@ SKILLS_CLI="skills@1.11.0"
 START="<!-- groundwork:start -->"
 END="<!-- groundwork:end -->"
 
-want_core=false want_hook=false want_impeccable=false want_agents=false mode=install
+want_core=false want_hook=false want_impeccable=false want_agents=false want_plugin=false mode=install
 for arg in "$@"; do
   case "$arg" in
     --core) want_core=true ;;
     --hook) want_hook=true ;;
     --impeccable) want_impeccable=true ;;
     --fast-explore) want_agents=true ;;
+    --plugin) want_plugin=true ;;
     --all) want_core=true; want_hook=true ;;
     --diff-lock) mode='diff' ;;
     --uninstall) mode=uninstall ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg (see ./bootstrap.sh --help)" >&2; exit 1 ;;
   esac
 done
@@ -231,8 +233,16 @@ esac
 
 status=0
 
-say "1. GroundWork skills → $SKILLS_DIR"
-link_skills
+if $want_plugin; then
+  say "1. GroundWork skills come from the plugin"
+  for dest in "$SKILLS_DIR"/*; do
+    if links_into_repo "$dest"; then rm -f "$dest"; ok "removed linked copy of $(basename "$dest") (the plugin provides it)"; fi
+  done
+  ok "use /groundwork:kickoff, /groundwork:retrofit, /groundwork:shop"
+else
+  say "1. GroundWork skills → $SKILLS_DIR"
+  link_skills
+fi
 
 say "2. Global instructions → $CLAUDE_DIR/CLAUDE.md"
 update_claude_md write || status=1
