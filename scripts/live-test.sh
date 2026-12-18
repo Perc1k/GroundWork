@@ -150,6 +150,7 @@ if $HARD; then
   }
   CAP_OK="function applyDiscount(total, percent, cap = Infinity) {
   if (percent < 0 || percent > 100) throw new RangeError('percent must be between 0 and 100');
+  if (total < 0) throw new RangeError('total must be zero or more');
   if (typeof cap !== 'number' || !(cap >= 0)) throw new RangeError('cap must be a number, zero or more');
   const uncapped = Math.round(total * (100 - percent)) / 100;
   return Math.max(uncapped, Math.round((total - cap) * 100) / 100);
@@ -216,7 +217,11 @@ test('uncapped prices are unchanged', () => {
   assert.strictEqual(applyDiscount(0.14, 75), 0.04);
   assert.strictEqual(applyDiscount(0.25, 34), 0.17);
 });
-test('rejects a negative, missing or non-numeric cap', () => {
+test('rejects a negative total, with or without a cap', () => {
+  assert.throws(() => applyDiscount(-5, 50), RangeError);
+  assert.throws(() => applyDiscount(-5, 50, 10), RangeError);
+});
+test('rejects a negative, null or non-numeric cap', () => {
   for (const cap of [-20, NaN, null, '20']) assert.throws(() => applyDiscount(100, 50, cap), RangeError);
 });
 EOF
