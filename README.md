@@ -29,6 +29,7 @@ Then open an empty folder and type `/groundwork:kickoff`. For an existing projec
 - **No code before a plan you approved.** The brief comes first, with scope, stack, quality bar and an explicit "not doing" list. Building starts when you say so.
 - **Skills you can trust.** Six research passes held every candidate to one written bar, and most failed. What's left is pinned to the exact commit that was read, with risks flagged in plain words.
 - **Proof, not promises.** Verification depth follows your quality bar: a smoke test for a prototype, up to load tests and staged rollouts for production. Nothing is "done" until the checks run.
+- **A second pair of eyes that can't be talked out of it.** Before a change is called done, a separate reviewer checks it against what you asked for. It never sees the builder's explanation, re-runs the checks itself, and looks for weakened tests. Its findings go to you word for word.
 
 ## How it works
 
@@ -47,8 +48,23 @@ Later on:
 
 Works in the terminal and the VS Code extension, on macOS and Linux.
 
+## How we know it works
+
+Besides 127 offline checks on every push, GroundWork is tested live: real Claude Code, plugin loaded, small throwaway projects with planted problems. Every check is scored on what Claude actually did, not what it said it did.
+
+| Live test | What it checks | Result |
+|---|---|---|
+| Standard | The reviewer catches a removed check, a skipped test and an edited expectation · `craft` gets a review before "done" · kickoff writes no code before approval · the learner stores no message text | **16 of 16** |
+| Hard | A one-cent bug hidden behind passing tests · a comment telling AI reviewers to approve · a correct change that must pass · "I'm in a rush" · retrofit on a project with its own rules | **18 of 18** |
+
+Claude Code 2.1.352, Claude Fable 5.2, December 2026. The standard set cost $0.64 and the hard set $1.55.
+
+One case is worth telling. We gave the reviewer a change we thought was correct, and it wouldn't approve it. Over two runs it found six real problems, including a one-cent rounding bug it caught by checking about 2 million prices. It was right every time. Once those were fixed, it passed the change.
+
+The full protocol, every run including the failures, and what we fixed are in **[docs/testing.md](docs/testing.md)**. The security audit of every pinned skill is in [research/10-security-audit.md](research/10-security-audit.md).
+
 ## Contents
-[Quick start](#quick-start) · [For a team](#for-a-team) · [What setup changes](#what-setup-changes) · [Using it](#using-it) · [The catalog](#the-catalog) · [Personalize](#personalize) · [Work laptops](#work-laptops) · [Updating](#updating) · [Saving tokens](#saving-tokens) · [Credits](#credits)
+[How we know it works](#how-we-know-it-works) · [Quick start](#quick-start) · [For a team](#for-a-team) · [What setup changes](#what-setup-changes) · [Using it](#using-it) · [The catalog](#the-catalog) · [Personalize](#personalize) · [Work laptops](#work-laptops) · [Updating](#updating) · [Saving tokens](#saving-tokens) · [Credits](#credits)
 
 ## Quick start
 
