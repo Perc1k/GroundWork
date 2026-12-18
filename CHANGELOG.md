@@ -2,6 +2,11 @@
 
 All notable changes. Versions follow [semver](https://semver.org): a new major version means setup changes in a way you have to act on.
 
+## [0.5.3] - 2026-12-18
+
+### Changed
+- New README hero and social preview, "Ask. Approve. Grab the stack.": a question bubble, an approved brief, and a claw lifting a stack of vetted skills. Light and dark versions, text outlined.
+
 ## [0.5.2] - 2026-12-18
 
 ### Changed

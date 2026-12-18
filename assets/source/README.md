@@ -14,4 +14,4 @@ cd - && mkdir -p out && python3 make_hero.py out && python3 make_icon.py
 
 Fonts: Barlow and Barlow Condensed by Jeremy Tribby, IBM Plex Mono by IBM, all under the SIL Open Font License.
 
-Design notes: a construction section drawing. Survey stakes with pink flagging tape mark the stages on a ground line; soil strata below are the foundation layers (brief, CLAUDE.md, pinned skills); a borehole is `/retrofit`; a drafting title block carries the install command. Palette: whiteprint #E9EEF0 and ink #1B2530 (light), slate #17212B and chalk #D5DEE4 (dark), flagging pink #E8337F / #FF4C93.
+Design notes: three steps on a drafting grid. A speech bubble with a pink question mark and a highlighted answer chip (it asks); a brief with a check-mark stamp (you approve); an arcade claw lifting a stack of four skills (it grabs a vetted stack). Palette: whiteprint #E9EEF0 and ink #1B2530 (light), slate #17212B and chalk #D5DEE4 (dark), pink #E8337F / #FF4C93. The plugin icon keeps the earlier flag-on-a-stake mark.

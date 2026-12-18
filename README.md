@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-    <img alt="GroundWork: lay the groundwork, then build. A kickoff interview writes the brief, nothing is built until you approve it, then setup, vetted skills for your stack, and a first working version, built and tested. Existing repos join through /retrofit." src="assets/hero-light.svg" width="100%">
+    <img alt="GroundWork: ask, approve, grab the stack. It asks one question at a time with a suggested answer, you approve the brief before anything is built, then it grabs a stack of vetted skills pinned to the version that was checked." src="assets/hero-light.svg" width="100%">
   </picture>
 </p>
 
