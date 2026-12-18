@@ -5,3 +5,7 @@ GITHUB_USER="Perc1k"
 
 # Where newproject creates projects.
 PROJECTS_DIR="$HOME/Developer"
+
+# Lean mode: "on" injects JetBrains' measured token-saving rules into every session
+# (via hooks/session-start.sh; needs ./bootstrap.sh --hook). See skills/shop/catalog.md, section 4.
+LEAN_MODE="off"

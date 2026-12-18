@@ -2,9 +2,10 @@
 # Sets up GroundWork on this machine. Safe to re-run.
 #
 #   ./bootstrap.sh            link my skills, install global CLAUDE.md block, add `newproject`
-#   ./bootstrap.sh --core     also install the vetted third-party core skills (see skills/shop/catalog.md)
-#   ./bootstrap.sh --hook     also add a session-start hook that offers /kickoff in brand-new folders
-#   ./bootstrap.sh --all      everything
+#   ./bootstrap.sh --core        also install the vetted third-party core skills (skills/shop/catalog.md, section 0)
+#   ./bootstrap.sh --impeccable  with --core: use Impeccable instead of frontend-design (see its flag in the catalog)
+#   ./bootstrap.sh --hook        also add the session-start hook (kickoff nudge, and lean mode if on in config.sh)
+#   ./bootstrap.sh --all         --core and --hook
 
 set -euo pipefail
 
@@ -17,12 +18,14 @@ END="<!-- groundwork:end -->"
 
 want_core=false
 want_hook=false
+want_impeccable=false
 for arg in "$@"; do
   case "$arg" in
     --core) want_core=true ;;
     --hook) want_hook=true ;;
+    --impeccable) want_impeccable=true ;;
     --all) want_core=true; want_hook=true ;;
-    -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg" >&2; exit 1 ;;
   esac
 done
@@ -76,24 +79,51 @@ esac
 if $want_core; then
   say "4. Core third-party skills (global)"
   command -v npx >/dev/null || { echo "npx not found. Install Node.js first." >&2; exit 1; }
+  install_skill() {  # repo skill
+    # </dev/null keeps npx from swallowing the caller's stdin.
+    if npx -y skills add "$1" -s "$2" -g -a claude-code -y </dev/null >/dev/null 2>&1; then
+      ok "$2  ($1)"
+    else
+      skip "$2 failed. Try: npx skills add $1 -s $2 -g -a claude-code"
+    fi
+  }
   while read -r repo skill; do
     [ -z "$repo" ] && continue
-    # </dev/null keeps npx from swallowing the rest of this list from stdin.
-    if npx -y skills add "$repo" -s "$skill" -g -a claude-code -y </dev/null >/dev/null 2>&1; then
-      ok "$skill  ($repo)"
-    else
-      skip "$skill failed. Try: npx skills add $repo -s $skill -g -a claude-code"
-    fi
+    install_skill "$repo" "$skill"
   done <<'EOF'
 mattpocock/skills codebase-design
 mattpocock/skills tdd
+mattpocock/skills domain-modeling
 obra/superpowers systematic-debugging
 obra/superpowers verification-before-completion
+anthropics/claude-plugins-official claude-md-improver
+vercel-labs/agent-skills web-design-guidelines
+emilkowalski/skills emil-design-eng
 backnotprop/pstack reframe
 backnotprop/pstack sharpen
 backnotprop/pstack unslop
-anthropics/skills frontend-design
+backnotprop/pstack create-verification-skill
+backnotprop/pstack maintain-verification-skill
 EOF
+
+  if $want_impeccable; then
+    install_skill pbakaus/impeccable impeccable
+    if [ -e "$SKILLS_DIR/frontend-design" ]; then
+      npx -y skills remove frontend-design -g -a claude-code -y </dev/null >/dev/null 2>&1 \
+        && ok "removed frontend-design (Impeccable replaces it)" \
+        || skip "remove frontend-design yourself: npx skills remove frontend-design -g"
+    fi
+  elif [ -e "$SKILLS_DIR/impeccable" ]; then
+    skip "impeccable is installed, so frontend-design was skipped (never both)"
+  else
+    install_skill anthropics/skills frontend-design
+  fi
+
+  if command -v ast-grep >/dev/null; then
+    install_skill ast-grep/agent-skill ast-grep-outline
+  else
+    skip "ast-grep-outline skipped: install the CLI first (brew install ast-grep), then re-run"
+  fi
 fi
 
 if $want_hook; then
@@ -107,10 +137,12 @@ if $want_hook; then
     const s = fs.existsSync(path) ? JSON.parse(fs.readFileSync(path, "utf8") || "{}") : {};
     s.hooks ??= {};
     s.hooks.SessionStart ??= [];
-    const present = s.hooks.SessionStart.some(g => (g.hooks || []).some(h => h.command === cmd));
-    if (!present) s.hooks.SessionStart.push({ matcher: "startup", hooks: [{ type: "command", command: cmd }] });
+    const matcher = "startup|resume|clear|compact";
+    const group = s.hooks.SessionStart.find(g => (g.hooks || []).some(h => h.command === cmd));
+    if (!group) s.hooks.SessionStart.push({ matcher, hooks: [{ type: "command", command: cmd }] });
+    else group.matcher = matcher;
     fs.writeFileSync(path, JSON.stringify(s, null, 2) + "\n");
-    console.log(present ? "  – hook already present" : "  \u001b[32m✓\u001b[0m hook added (backup: settings.json.bak)");
+    console.log(group ? "  – hook already present (matcher refreshed)" : "  \u001b[32m✓\u001b[0m hook added (backup: settings.json.bak)");
   '
 fi
 

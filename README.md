@@ -8,22 +8,38 @@ newproject my-idea
 
 ```
  newproject ──▶ /kickoff ──▶ grill me ──▶ PROJECT_BRIEF.md ──▶ /shop ──▶ CLAUDE.md ──▶ first slice
-                  │           (or just     (scope, stack,      (catalog,    (commands,    (built with
-                  │            describe)    vocabulary,         my GitHub,   conventions,  /craft, verified
-                  │                         decisions)          registries)  loadout)      before "done")
+                  │           (or just     (scope, stack,      (6 buckets,  (commands,    (built with
+                  │            describe)    vocabulary,         by stack,    conventions,  /craft, verified
+                  │                         decisions)          vetted)      loadout)      before "done")
+
+ existing project ──▶ /retrofit ──▶ reads the code ──▶ fixes CLAUDE.md ──▶ /shop
 ```
 
 ## The pieces
 
 | | What it does |
 |---|---|
-| **`/kickoff`** | Reads the folder, offers *grill me* (default) or *just describe it*, interviews one question at a time with a recommended answer each time, translates my words into proper technical terms, writes `PROJECT_BRIEF.md` and the project `CLAUDE.md`, sets up test and lint commands, and plans the first vertical slice. |
-| **`/shop`** | Turns the brief into a loadout of at most 8 skills, searching the curated catalog first, then my own GitHub repos, then public registries. It reads every skill's instructions before proposing it and installs only after I say yes. |
+| **`/kickoff`** | Offers *grill me* (default) or *just describe it*. Interviews one question at a time with a recommended answer each time, translates my words into proper technical terms, writes `PROJECT_BRIEF.md`, `CLAUDE.md` and `DESIGN.md`, sets up test and lint commands, and plans the first vertical slice. |
+| **`/retrofit`** | For projects already underway. Reads the code and git history instead of interviewing, asks at most two questions, fixes the project's `CLAUDE.md`, and shops for what's missing. |
+| **`/shop`** | Detects the stack, sorts needs into six buckets, and proposes at most 8 skills from the vetted catalog, then my GitHub, then public registries. Explains every risk flag and installs only after I say yes. `/shop refresh` suggests only what's new since last time. |
 | **`/craft`** | The quality bar: deep modules, honest names, earned abstractions, a slop list, and a polish pass that ends with running the proof. |
-| **Catalog** | `skills/shop/catalog.md`: vetted picks from Matt Pocock, Superpowers (Jesse Vincent), pstack (Lauren Tan) and Anthropic, plus which ones overlap. |
-| **Global rules** | `CLAUDE.global.md`, installed into `~/.claude/CLAUDE.md` between markers so it never clobbers anything else there. |
-| **`newproject`** | Makes the folder, runs `git init`, and opens Claude straight into `/kickoff`. With `--github`, it also creates a private repo, but only if `gh` is signed in as my personal account. |
-| **Hook** (optional) | When a session opens in a brand-new folder, Claude offers `/kickoff` on its own. |
+| **Catalog** | `skills/shop/catalog.md`: every skill that cleared the bar, by bucket, with flags and "pick one per job" rules. |
+| **Research** | `research/`: the six reports behind the catalog, with evidence, sources and everything that got rejected and why. |
+| **`newproject`** | Makes the folder, runs `git init`, and opens Claude straight into `/kickoff`. `--github` also creates a private repo, but only if `gh` is signed in as the account in `config.sh`. |
+| **Hook** | Offers `/kickoff` when a session opens in a brand-new folder. Also carries lean mode. |
+
+## The six buckets
+
+Six research agents searched for skills in each bucket and held every candidate to the same bar (`research/RUBRIC.md`): a proven author, real evidence, instructions read in full, safe, maintained, and adding something new. Most failed.
+
+| Bucket | Highlights |
+|---|---|
+| **1. Code craft by stack** | Vercel's React rules, Matteo Collina's Node and TypeScript skills, Paul Hudson's SwiftUI, Astral's uv/ruff/ty, Apollo's Rust |
+| **2. Architecture and backend** | Addy Osmani's API design and security, Supabase's Postgres rules (95% eval impact), Sentry security review, Prisma, Cloudflare, Stripe, Better Auth |
+| **3. Mapping and context** | Anthropic's claude-md-improver, Matt Pocock's domain-modeling, LSP plugins for "where does X live" |
+| **4. Token efficiency** | Most tools failed paired tests. What survived: JetBrains' lean rules (−18% median cost), ast-grep outlines, and leaner habits |
+| **5. Design systems and frontend** | Impeccable, Vercel's Web Interface Guidelines, Emil Kowalski's motion skills, official shadcn and Figma skills, Addy Osmani's accessibility loop |
+| **6. Validation loops** | Lauren Tan's project-specific verification harness, Microsoft's playwright-cli, Hamel Husain and Shreya Shankar's evals, Trail of Bits property testing |
 
 ## Set up a machine
 
@@ -36,33 +52,18 @@ cd ~/Developer/GroundWork
 | Flag | Adds |
 |---|---|
 | *(none)* | Links my skills, global `CLAUDE.md` block, `newproject` |
-| `--core` | The 8 vetted third-party skills, installed globally |
-| `--hook` | The session-start hook in `~/.claude/settings.json` (backed up first) |
-| `--all` | Both |
+| `--core` | The vetted global core (catalog section 0) |
+| `--impeccable` | With `--core`: Impeccable instead of frontend-design. It downloads a checksum-verified binary, so read its flag in the catalog first. |
+| `--hook` | The session hook in `~/.claude/settings.json` (backed up first) |
+| `--all` | `--core` and `--hook` |
 
-Re-run any time. It updates in place and keeps backups (`*.bak`).
+Re-run any time to update. It changes things in place and keeps backups (`*.bak`).
 
-Needs: Claude Code, Node.js (for `npx`), and the GitHub CLI (`brew install gh`) for `--github`. Edit `config.sh` for the GitHub account and projects folder.
+Needs: Claude Code, Node.js (for `npx`), and the GitHub CLI (`brew install gh`) for `--github`. Optional: `brew install ast-grep` for code outlines. Edit `config.sh` for the GitHub account, projects folder and lean mode.
 
-## The core loadout
+### Lean mode
 
-Installed globally with `--core`, so every project has them:
-
-| Skill | From | Why it's here |
-|---|---|---|
-| `tdd` + `codebase-design` | Matt Pocock | Test-first in vertical slices, behind deep, small interfaces |
-| `systematic-debugging` | Superpowers | Root cause before fixes. Stops guess-stacking. |
-| `verification-before-completion` | Superpowers | No "done" without running the proof |
-| `frontend-design` | Anthropic | UI that doesn't look like every other AI app |
-| `/reframe` | pstack | Learn the expert words for a domain, then rewrite the ask |
-| `/sharpen` | pstack | Make the ask deeper, not bigger |
-| `/unslop` | pstack | Cut AI tells from READMEs, copy and docs |
-
-The last three run only when I type them.
-
-## Use it yourself
-
-Fork it, then edit `config.sh` (your GitHub login and projects folder) and the "Talking to me" section of `CLAUDE.global.md`. Third-party skills aren't copied into this repo. `bootstrap.sh --core` installs them from their own authors, under their own licenses.
+Set `LEAN_MODE="on"` in `config.sh` (needs `--hook`). It injects JetBrains' token-saving rules into every session: one-pass recon, narrow reads, stop when the check passes. In their paired tests it cut median cost 17.9% with no quality change, though a later run found −10%. It's off by default because it discourages building tests the task didn't ask for. An explicit test request or `/tdd` still wins.
 
 ## Adding a skill
 
@@ -71,7 +72,11 @@ mkdir skills/<name> && $EDITOR skills/<name>/SKILL.md   # frontmatter: name + de
 ./bootstrap.sh
 ```
 
-The description is what Claude matches on, so say exactly when to use it. To add a third-party skill to the catalog, read its `SKILL.md` first and record it in `skills/shop/catalog.md`.
+The description is what Claude matches on, so say exactly when to use it. To add a third-party skill to the catalog, read its `SKILL.md` first, hold it to `research/RUBRIC.md`, and record it with its flags.
+
+## Use it yourself
+
+Fork it, then edit `config.sh` (your GitHub login and projects folder) and the "Talking to me" section of `CLAUDE.global.md`. Third-party skills aren't copied into this repo; `bootstrap.sh --core` installs them from their own authors, under their own licenses. The one exception is lean mode's instruction file, vendored under MIT from JetBrains.
 
 ## Rules
 
@@ -81,4 +86,4 @@ The description is what Claude matches on, so say exactly when to use it. To add
 
 ## Credits
 
-Core skills by [Matt Pocock](https://github.com/mattpocock/skills), [Jesse Vincent (Superpowers)](https://github.com/obra/superpowers), [Lauren Tan (pstack)](https://github.com/cursor/plugins/tree/main/pstack) and [Anthropic](https://github.com/anthropics/skills). MIT licensed.
+Core skills by [Matt Pocock](https://github.com/mattpocock/skills), [Jesse Vincent (Superpowers)](https://github.com/obra/superpowers), [Lauren Tan (pstack)](https://github.com/cursor/plugins/tree/main/pstack), [Anthropic](https://github.com/anthropics/skills), [Vercel](https://github.com/vercel-labs/agent-skills), [Emil Kowalski](https://github.com/emilkowalski/skills) and [ast-grep](https://github.com/ast-grep/agent-skill). Lean mode from [JetBrains benjamin-plus](https://github.com/JetBrains/benjamin-plus-skill). MIT licensed.

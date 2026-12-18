@@ -66,6 +66,9 @@ Run the `shop` skill with the brief as its shopping list. It proposes a small lo
 
 - Write the project's `CLAUDE.md` from `claude-project-template.md` (next to this file). Fill in the stack, commands, conventions and the skills loadout. Keep it under about 80 lines, because it loads every session.
 - Make sure the project has a way to **prove things work**: a test runner, a typecheck or lint command, and a dev server command. If the stack has none yet, set them up as part of the first slice, and list the exact commands in `CLAUDE.md`.
+- Next.js: don't install a Next skill. Use the version-matched agent docs Next generates (`next dev` on 16.3+, or `npx @next/codemod@canary agents-md` on older versions, after asking).
+- UI projects: create `DESIGN.md` at the repo root (visual direction, tokens, references from the brief). The design skills read and write this one file.
+- Typed languages: suggest the matching LSP plugin from claude-plugins-official (for example `typescript-lsp`) so the agent can jump to definitions instead of reading whole files.
 - If there's no git repo, run `git init` and make the first commit with the brief and `CLAUDE.md`.
 - Ask before creating a remote repository or pushing anywhere.
 
