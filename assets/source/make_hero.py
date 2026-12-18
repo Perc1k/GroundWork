@@ -56,7 +56,7 @@ def build(t):
         f'aria-labelledby="t d">')
     add('<title id="t">GroundWork: lay the groundwork, then build</title>')
     add('<desc id="d">A construction section drawing. Survey stakes along a ground line mark the stages: /kickoff interview, '
-        'brief, you approve, setup, /shop vetted skills, then the first slice rises as a structure, verified before done. '
+        'brief, you approve, setup, /shop vetted skills, then the first working version rises as a structure, built and tested. '
         'A dimension line notes no code until you approve the brief. Below ground, layers show the brief, CLAUDE.md with '
         'verification commands, and skills pinned to reviewed commits. A borehole marks /retrofit for existing repos. '
         'A title block gives the install command: /plugin marketplace add Perc1k/GroundWork.</desc>')
@@ -160,8 +160,8 @@ def build(t):
         add(f'<line x1="{cx}" y1="{floors[1]}" x2="{cx}" y2="{floors[3]}"/>')
     add('</g>')
     add(f'<path d="M{bx1-26} {floors[1]-6} l9 9 l17 -19" fill="none" stroke="{t["pink"]}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>')
-    add(text("First slice", bx0, floors[3] - 30, 21, "sans600", t["ink"])[0])
-    add(text("verified before done", bx0, floors[3] - 10, 16, "sans400", t["mute"])[0])
+    add(text("First working version", bx0, floors[3] - 30, 21, "sans600", t["ink"])[0])
+    add(text("built and tested", bx0, floors[3] - 10, 16, "sans400", t["mute"])[0])
 
     # Title block
     tx, ty, tw, th = 872, 512, 376, 100

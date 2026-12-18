@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-    <img alt="GroundWork: lay the groundwork, then build. A kickoff interview writes the brief, nothing is built until you approve it, then setup, vetted skills for your stack, and a first slice verified before done. Existing repos join through /retrofit." src="assets/hero-light.svg" width="100%">
+    <img alt="GroundWork: lay the groundwork, then build. A kickoff interview writes the brief, nothing is built until you approve it, then setup, vetted skills for your stack, and a first working version, built and tested. Existing repos join through /retrofit." src="assets/hero-light.svg" width="100%">
   </picture>
 </p>
 
@@ -30,7 +30,7 @@ Then open an empty folder and type `/groundwork:kickoff`. For an existing projec
 2. **The brief** (`PROJECT_BRIEF.md`) records scope, stack, quality bar and what's out of scope. You approve it.
 3. **Setup** writes `CLAUDE.md` with the commands that prove the work, pre-approves safe commands, and adds format-on-edit.
 4. **Shop** picks a few vetted skills that fit your stack.
-5. **First slice**: the smallest end-to-end version of the valuable part, built to the `craft` quality bar and verified before it's called done.
+5. **First working version**: the smallest version of the part that matters most, built to the `craft` quality bar and tested before it's called done.
 
 Already have a codebase? **Retrofit** reads the code and git history instead of interviewing you, then joins at step 3.
 

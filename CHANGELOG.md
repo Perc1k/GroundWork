@@ -6,6 +6,7 @@ All notable changes. Versions follow [semver](https://semver.org): a new major v
 
 ### Added
 - A hero graphic for the README (light and dark), a 1280×640 link-preview image, and a plugin icon, all in one visual system: a construction section drawing with survey stakes for each stage. Text is outlined, so it renders the same everywhere. Sources in `assets/source/`.
+- Plain-language label for the first build: "First working version, built and tested".
 - The README opening now leads with the pitch, the install, why it's different, and the flow as steps.
 - `AGENTS.md`: lets coding agents offer GroundWork as an option (plugin install from its marketplace, clone and bootstrap, or just borrowing the catalog), installing nothing without the user's go-ahead.
 
