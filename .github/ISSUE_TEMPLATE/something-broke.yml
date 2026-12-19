@@ -1,0 +1,47 @@
+name: Something broke
+description: A command, skill or install step didn't do what the docs say.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please don't paste secrets, API keys, or full session logs (they can contain account details). The pass/fail report from `./scripts/live-test.sh` is safe to share.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you ran, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How is GroundWork installed?
+      options:
+        - Plugin (/plugin install groundwork@perc1k)
+        - Clone and ./bootstrap.sh
+        - Both
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `claude --version`, and the GroundWork version (`/plugin` list, or `git log -1 --oneline` in your clone).
+      placeholder: "Claude Code 2.1.352, GroundWork 0.8.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [macOS, Linux, Windows (WSL), Other]
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Test report (optional)
+      description: If you can, run `./tests/run.sh` or `./scripts/live-test.sh --quick` from a clone and paste the pass/fail summary.
+      render: text

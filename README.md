@@ -224,6 +224,8 @@ Off by default. Set `LEAN_MODE="on"` in `config.local.sh` (needs `--hook`) to ad
 
 ## Contributing and security
 
+Tried it? Questions, ideas and what felt off are all welcome in [Discussions](https://github.com/Perc1k/GroundWork/discussions). For bugs or a skill you think belongs in the catalog, [open an issue](https://github.com/Perc1k/GroundWork/issues/new/choose).
+
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) (how to propose a skill, the bash 3.2 rules, tests) and [`SECURITY.md`](SECURITY.md) (what runs where, pinning, private vulnerability reporting).
 
 ## Credits

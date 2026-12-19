@@ -2,6 +2,11 @@
 
 All notable changes. Versions follow [semver](https://semver.org): a new major version means setup changes in a way you have to act on.
 
+## Unreleased
+
+### Added
+- Issue templates ("Something broke", "Suggest a skill") and links to Discussions and private security reports. README points to Discussions for feedback.
+
 ## [0.8.0] - 2026-12-18
 
 ### Changed

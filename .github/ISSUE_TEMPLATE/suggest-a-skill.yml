@@ -1,0 +1,34 @@
+name: Suggest a skill
+description: A skill you think belongs in the vetted catalog.
+labels: [skill suggestion]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The catalog stays small on purpose. Every skill is read in full and pinned to the commit that was checked, so a suggestion goes through the same bar as everything else (`research/RUBRIC.md`). Want to do the vetting yourself? See "Proposing a skill" in `CONTRIBUTING.md` and open a pull request instead.
+  - type: input
+    id: link
+    attributes:
+      label: Link to the skill
+      placeholder: https://github.com/owner/repo/tree/main/skills/name
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What does it do, and what gap does it fill?
+      description: What can't the current catalog do that this can? Which stack or kind of project is it for?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence it works
+      description: Your own experience with it, or write-ups from people who've used it. Popularity alone (stars, listicles) doesn't count.
+    validations:
+      required: true
+  - type: textarea
+    id: concerns
+    attributes:
+      label: Anything to watch out for?
+      description: Network calls, hooks, settings it changes, telemetry, overlap with a skill already in the catalog.
